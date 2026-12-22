@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="点亮一棵属于你的圣诞树。愿你岁岁欢喜，年年有光。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03132b">
+<title>星夜来信 · Merry Christmas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbc873' d='M20 0l5 14 15 1-12 9 5 15-13-9-13 9 5-15L0 15l15-1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="tree" viewBox="0 0 40 48"><path d="M20 1l1.3 4 4.2 1.1-4.2 1.2-1.3 4-1.3-4-4.2-1.2L18.7 5Z" fill="currentColor" stroke-width="1"/><path d="M17 13C-1 29 42 17 22 12M11 22C-5 40 50 23 26 20M8 32c-22 20 52-3 23-2M20 37v7m-6 0h12"/><path d="M30 10v6m-3-3h6M5 19v4m-2-2h4" stroke-width="1"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M9 17.5V6L20 3v12M9 9l11-3"/><ellipse cx="5.8" cy="18" rx="3.2" ry="2.5" transform="rotate(-22 5.8 18)"/><ellipse cx="16.8" cy="15.6" rx="3.2" ry="2.5" transform="rotate(-22 16.8 15.6)"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="2.8" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="small" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+<symbol id="letter" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.8"/><path d="M3 7l7.6 5.8a2.4 2.4 0 002.8 0L21 7"/></symbol>
+<symbol id="pics" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.7"/><path d="M4 17l4-3 3 2 5-5 5 5"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M7.2 12.9V5.5a1.52 1.52 0 013.04 0v5.3-7.32a1.52 1.52 0 013.04 0v7.32-6.2a1.53 1.53 0 013.06 0v7.3-4.67a1.54 1.54 0 013.08 0V15c0 4.2-2.57 7-6.6 7-3.4 0-4.85-1.66-6.4-3.8L3 13.4c-1.3-2 .97-3.78 2.47-2.16z"/></symbol>
+<symbol id="stars" viewBox="0 0 24 24"><path d="M10 4C9 11 8 12 1.5 13 8 14 9 15 10 22c1-7 2-8 8.5-9C12 12 11 11 10 4Z"/><path d="M18 1l.9 3.1L22 5l-3.1.9L18 9l-.9-3.1L14 5l3.1-.9Z" fill="currentColor" stroke-width=".7"/><path d="M19.5 17v4M17.5 19h4"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M7 8C.5 9 .5 16 12 16c12.5 0 13-9 0-9l3-3M12 7l3 3"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</defs></svg>
+<main id="world">
+  <picture>
+    <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="assets/portrait.webp">
+    <source media="(max-aspect-ratio: 4/5)" srcset="assets/portrait.png">
+    <source type="image/webp" srcset="assets/night.webp">
+    <img id="landscape" src="assets/night.png" alt="" fetchpriority="high" draggable="false">
+  </picture>
+  <canvas id="behind"></canvas><canvas id="lights"></canvas><canvas id="front" aria-label="可拖动旋转的星光圣诞树"></canvas>
+</main>
+<div id="greeting">
+  <h1 lang="en">Merry Christmas</h1>
+  <div class="dedication"><i></i><span id="message">愿你岁岁欢喜，年年有光</span><i></i></div>
+</div>
+<header>
+  <div class="brand"><svg class="emblem"><use href="#tree"/></svg>星夜来信</div>
+  <div class="tools">
+    <div class="music">
+      <button id="listen" title="播放音乐" aria-label="播放音乐"><svg><use href="#sound"/></svg></button>
+      <button id="choose" title="音乐设置" aria-label="音乐设置"><svg><use href="#down"/></svg></button>
+    </div>
+    <button id="write" title="写祝福 · 保存贺卡" aria-label="写祝福或保存贺卡"><svg><use href="#letter"/></svg></button>
+    <button id="full" title="全屏" aria-label="全屏"><svg><use href="#screen"/></svg></button>
+  </div>
+</header>
+<button id="crown" aria-label="点亮烟花" title="点亮烟花"></button>
+<div class="hint"><svg><use href="#turn"/></svg><span>拖动旋转</span><b>·</b><span id="tip">点树顶看烟花</span></div>
+<nav aria-label="圣诞树互动">
+<button id="gallery"><svg><use href="#pics"/></svg>我的照片<span id="num"></span></button>
+<button id="scatter" class="gold"><svg><use href="#stars"/></svg><span>化作星河</span></button>
+<button id="camera"><svg><use href="#hand"/></svg><span>手势互动</span></button>
+</nav>
+<aside id="monitor" hidden><video muted playsinline autoplay></video><button class="close" id="stopCam" aria-label="关闭摄像头"><svg><use href="#exit"/></svg></button><p id="tracking"></p><small>张掌散开 · 握拳聚拢<br>剪刀手抽照片</small></aside>
+<dialog id="album">
+  <h2>我的照片</h2>
+  <p id="private">照片只保存在这台设备的当前浏览器里，不会上传。用公共电脑时，记得离开前清空相册。</p>
+  <div id="grid"></div>
+  <div class="row"><button id="clear">清空相册</button><button id="random">随机抽一张</button><button id="import" class="gold">＋ 添加照片</button></div>
+</dialog>
+<dialog id="ask"><h2>清空树上的照片？</h2><p>这会移除相册里的照片和对应祝福。设备里的原图会保留。</p><div class="row"><button data-close>取消</button><button id="confirm" class="gold">确定清空</button></div></dialog>
+<dialog id="tunes">
+  <h2>雪夜音乐</h2><p id="track"></p>
+  <div class="row"><button id="default">换回八音盒</button><button id="upload" class="gold">选择本地音乐</button></div>
+</dialog>
+<dialog id="wish">
+  <h2>写给你的圣诞祝福</h2><p>这句话会出现在圣诞树上方</p>
+  <input id="greetingInput" aria-label="贺卡祝福" maxlength="22" enterkeyhint="done" autocomplete="off">
+  <div class="row"><button id="download"><svg><use href="#save"/></svg>保存贺卡</button><button id="apply" class="gold">换上祝福</button></div>
+</dialog>
+<dialog id="postcard" aria-labelledby="postTitle">
+  <h2 id="postTitle">我的圣诞贺卡</h2>
+  <img id="postImage" alt="圣诞贺卡，可长按保存">
+  <p>长按图片保存，或点下方按钮。</p>
+  <div class="row"><button id="shareCard" hidden>分享图片</button><button id="saveCard" class="gold">下载图片</button></div>
+</dialog>
+<dialog id="handInfo">
+  <h2>用手势玩圣诞树</h2>
+  <p>张开手掌，圣诞树就会散开。左右挥手可以转动星河，握拳可以让星光重新聚拢。</p>
+  <p>挂上照片后，在星河里比个剪刀手，就能随机抽一张。握拳可以收起照片。</p>
+  <small id="privacyNote">只在本机识别手势，不录音，不上传画面。</small>
+  <div class="row"><button data-close>暂不开启</button><button id="enable" class="gold">开启摄像头</button></div>
+</dialog>
+<dialog id="photo">
+  <div class="paper"><img alt="选中的照片" id="large" draggable="false"><div id="caption"></div><span>✦</span></div>
+  <div class="row"><button id="edit">改写祝福</button><button id="another">下一张</button></div>
+</dialog>
+<dialog id="editDialog"><h2>给这张照片写句话</h2><textarea maxlength="70" rows="3" id="photoText" aria-label="照片祝福"></textarea><div class="row"><button data-close>取消</button><button id="update" class="gold">保存</button></div></dialog>
+<input type="file" hidden id="images" accept="image/*,.heic,.heif" multiple>
+<input type="file" hidden id="audio" accept="audio/*">
+<output role="status" id="toast"></output>
+<script src="src/particles.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/album.js"></script>
+<script src="src/music.js"></script>
+<script src="src/gesture.js"></script>
+<script src="src/app.js"></script>
+</body></html>

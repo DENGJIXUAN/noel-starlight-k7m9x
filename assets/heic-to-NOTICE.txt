@@ -1,0 +1,13 @@
+heic-to 1.6.7 by Hopper Gee, GNU LGPL 3 or later.
+The separate heic-to.js file is the unmodified distribution at
+package/dist/csp/heic-to.js. Application code dynamically imports it only
+for photos in HEIC/HEIF format that the browser cannot open natively.
+
+Source and build instructions
+https://registry.npmjs.org/heic-to/-/heic-to-1.6.7.tgz
+https://github.com/hoppergee/heic-to
+https://github.com/strukturag/libheif/releases/tag/v1.23.7
+https://github.com/strukturag/libde265/releases/tag/v1.0.16
+
+The module may be replaced with a compatible build by replacing heic-to.js
+in this directory. See heic-to-LICENSE.txt and heic-to-GPL.txt.
