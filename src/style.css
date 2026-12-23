@@ -66,8 +66,10 @@ small{display:block;color:#a6bed6;font-size:13px}
 .row{justify-content:center;gap:12px;margin-top:25px}
 .row button{flex:1;padding:10px 9px;white-space:nowrap}
 input:not([type=file]),textarea{display:block;width:100%;border:1px solid #adcbec61;border-radius:12px;background:#040f235e;color:#fff3d8;font:inherit;margin:18px auto 12px;padding:12px;resize:none;user-select:auto}
-#album{width:min(530px,94vw)}
-#album #private{color:#ffe6b4;font-size:15px;line-height:1.6;margin:0;text-wrap:balance}
+#album{width:min(530px,94vw);max-width:calc(100vw - 16px)}
+#album #albumTitle{margin-bottom:4px}
+#album .row{margin-top:18px}
+#album #private{color:#bdc5cf;font:400 .875rem/1.5 "Microsoft YaHei","PingFang SC",sans-serif;margin:14px 0 0;text-align:center;text-wrap:balance;flex:none}
 #deliveryStatus{color:#e1eeff;margin-top:7px;line-height:1.5;flex-shrink:0}
 #deliveryStatus:empty{display:none}
 #pendingGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;overflow:auto;overscroll-behavior:contain;min-height:60px;max-height:46dvh;margin-top:16px;scrollbar-width:thin}
@@ -78,15 +80,17 @@ input:not([type=file]),textarea{display:block;width:100%;border:1px solid #adcbe
 #album #import{flex:1.48}
 @media(max-width:440px){
   #pendingGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  #album #private{font-size:14px}
+  #album #private{margin-top:12px}
 }
 @media(max-height:540px) and (orientation:landscape){
   #pendingGrid{margin-top:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
-  #album #private{font-size:14px}
+  #album #private{margin-top:8px}
   #album .row{margin-top:10px}
 }
 #grid{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px;max-height:48dvh;overflow:auto;scrollbar-width:thin}
-#grid:empty:before{content:"把喜欢的照片挂到树上吧";grid-column:1/-1;border:1px dashed #779bc4a1;border-radius:12px;padding:36px 0;text-align:center;color:#cfdeee}
+#grid:empty,.album-empty{display:none}
+#grid:empty:not([hidden])+.album-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:64px;height:130px;margin-top:17px;border:1px dashed #849ebd80;border-radius:14px;color:#dee8f5;background:#04142a33;font-size:14px;letter-spacing:.045em}
+.album-empty svg{width:54px;height:40px;stroke-width:1.5}
 .thumb{position:relative;aspect-ratio:1}
 .thumb img{object-fit:cover;border-radius:10px;width:100%;height:100%}
 .thumb .close{top:4px;right:4px;width:24px;height:24px;background:#0e162ad1}
@@ -257,7 +261,8 @@ dialog::backdrop{touch-action:none}
   #album{padding:15px 18px}
   #album h2{margin-bottom:6px}
   #grid{margin-top:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
-  #grid:empty:before{padding:14px 0}
+  #grid:empty:not([hidden])+.album-empty{margin-top:8px;height:85px;gap:5px}
+  .album-empty svg{height:31px;width:43px}
 }
 @media (max-width:710px) and (orientation:landscape){
   .brand{font-size:0}
@@ -265,6 +270,19 @@ dialog::backdrop{touch-action:none}
   h1{font-size:min(7.9dvh,5.2vw)}
   .tools{gap:4px}
   .tools>*,#choose,#listen{min-width:34px}
+}
+@media(max-width:375px){
+  #album #private{font-size:.8125rem;margin-inline:-7px}
+}
+@media(max-width:330px){
+  #album{padding-inline:12px}
+  #album #private{letter-spacing:-.015em;margin-inline:-6px}
+}
+@media(max-height:365px) and (orientation:landscape){
+  #album{max-height:96dvh;padding-block:11px}
+  #album #albumTitle{font-size:18px;margin-bottom:2px}
+  #album #private{margin-top:7px}
+  #album .row{margin-top:8px}
 }
 @media(max-height:430px) and (max-width:650px) and (orientation:landscape){
   #full{display:none}

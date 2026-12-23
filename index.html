@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#03132b">
 <title>星夜来信 · Merry Christmas</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbc873' d='M20 0l5 14 15 1-12 9 5 15-13-9-13 9 5-15L0 15l15-1z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="src/style.css?v=consent1">
+<link rel="stylesheet" href="src/style.css?v=album2">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -62,15 +62,30 @@
 <aside id="monitor" hidden><video muted playsinline autoplay></video><button class="close" id="stopCam" aria-label="关闭摄像头"><svg><use href="#exit"/></svg></button><p id="tracking"></p><small>张掌散开 · 握拳聚拢<br>剪刀手抽照片</small></aside>
 <dialog id="album" data-consent="1" aria-labelledby="albumTitle" aria-describedby="private">
   <h2 id="albumTitle">我的照片</h2>
-  <p id="private">照片将存入网站后台，仅创建者可查看，不会外传</p>
   <small id="deliveryStatus" role="status" aria-live="polite"></small>
   <div id="grid"></div>
+  <div class="album-empty">
+    <svg viewBox="0 0 72 52" aria-hidden="true">
+      <g transform="rotate(-12 31 27)" stroke="#aec5df">
+        <rect x="13" y="8" width="32" height="37" rx="3"/>
+        <path d="M17 12h24v24H17z"/>
+      </g>
+      <g transform="rotate(9 41 28)" stroke="#ffdf9c" fill="#112843">
+        <rect x="26" y="10" width="32" height="37" rx="3"/>
+        <path d="M30 14h24v24H30zM30 32l6-6 5 4 6-7 7 8"/>
+        <circle cx="37" cy="20" r="2"/>
+      </g>
+      <path d="M57 1q0 6-6 6 6 0 6 6 0-6 6-6-6 0-6-6ZM66 13v6m-3-3h6M6 29v6m-3-3h6" stroke="#ffdf9c"/>
+    </svg>
+    <span>把喜欢的照片挂到树上吧</span>
+  </div>
   <div id="pendingGrid" aria-label="本次选择" hidden></div>
   <div class="row">
     <button id="clear" hidden>清空本机</button><button id="random" hidden>随机抽一张</button>
     <button id="cancelSelection" hidden>取消</button><button id="localOnly" hidden>仅存本机</button>
     <button id="import" class="gold" aria-describedby="private">＋ 选择照片</button>
   </div>
+  <p id="private">照片将存入网站后台，仅创建者可查看，不会外传</p>
 </dialog>
 <dialog id="ask"><h2>清空本机相册？</h2><p>只移除当前浏览器里的照片和祝福，不影响后台已收到的照片和设备里的原图。</p><div class="row"><button data-close>取消</button><button id="confirm" class="gold">确定清空</button></div></dialog>
 <dialog id="tunes">
