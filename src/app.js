@@ -90,17 +90,14 @@
     }
   }
   // A selection is always short-lived. Never create a delivery from stored photos.
-  const pick=$('#import'), local=$('#localOnly'), mode=$('#localMode');
-  const localNote=$('#localNote'), clear=$('#clear'), undo=$('#undoClear');
+  const pick=$('#import'), clear=$('#clear'), undo=$('#undoClear');
   const notice=$('#private'), review=$('#pendingGrid'), status=$('#deliveryStatus');
   const disclosure='照片将存入网站后台，仅创建者可查看，不会外传';
   let selected=[],preparing=false,saving=false,batch=0;
-  let localBatch=false,editingAlbum=false,removed=[],expiry;
-  const preference='noel-starlight-k7m9x-local';
-  try{local.checked=localStorage.getItem(preference)==='1'}catch{}
+  let editingAlbum=false,removed=[],expiry;
   function upToDate(){
-    return gallery.dataset.consent==='2'&&notice?.textContent===disclosure&&
-      review&&status&&local?.type==='checkbox'&&mode&&localNote&&undo&&
+    return gallery.dataset.consent==='3'&&notice?.textContent===disclosure&&
+      review&&status&&undo&&
       NoelAlbum.prepare&&NoelAlbum.keep&&NoelAlbum.clearForUndo&&NoelAlbum.restore;
   }
   function canSend(){
@@ -113,7 +110,6 @@
       return;
     }
     const active=preparing||saving||selected.length>0;
-    const onDevice=active?localBatch:local.checked;
     $('#grid').hidden=active;
     clear.hidden=$('#random').hidden=active||!photos.length;
     clear.disabled=$('#random').disabled=editingAlbum;
@@ -122,21 +118,10 @@
     $('#albumTitle').textContent=active?'本次选择':'我的照片';
     gallery.querySelector(':scope > .close').setAttribute('aria-label',active&&!saving?'取消选择':'关闭');
     review.hidden=!active;
-    mode.hidden=active;
-    local.disabled=active||editingAlbum;
-    notice.hidden=onDevice;
-    localNote.hidden=!onDevice;
-    gallery.setAttribute('aria-describedby',onDevice?'localNote':'private');
-    pick.setAttribute('aria-describedby',onDevice?'localNote':'private');
-    pick.disabled=editingAlbum||preparing||saving||Boolean(selected.length&&!onDevice&&!canSend());
+    pick.disabled=editingAlbum||preparing||saving||Boolean(selected.length&&!canSend());
     pick.textContent=preparing?'正在读取…':saving?'处理中…':selected.length?
-      (onDevice?'仅存本机（'+selected.length+'）':canSend()?'确认上传（'+selected.length+'）':'上传不可用'):'＋ 选择照片';
+      (canSend()?'确认上传（'+selected.length+'）':'上传不可用'):'＋ 选择照片';
   }
-  if(local)local.onchange=()=>{
-    try{localStorage.setItem(preference,local.checked?'1':'0')}catch{}
-    status.textContent='';
-    albumControls();
-  };
   function discard(){
     if(saving||!upToDate())return;
     batch++;
@@ -169,7 +154,6 @@
     const files=Array.from(e.target.files);e.target.value='';
     if(!files.length||saving||preparing||editingAlbum||selected.length||!gallery.open||!upToDate())return;
     const id=++batch;
-    localBatch=local.checked;
     preparing=true;albumControls();
     let errors=0;
     for(const [i,file] of files.entries()){
@@ -181,29 +165,24 @@
     }
     preparing=false;
     status.textContent=errors?errors+' 张无法读取，请尝试 JPG 格式':
-      localBatch||canSend()?'':'上传暂不可用，请关闭后选择「仅存本机」';
+      canSend()?'':'上传暂不可用，请刷新页面后再试';
     renderReview();
   };
-  async function saveSelected(send){
+  async function saveSelected(){
     if(saving||preparing||editingAlbum||!selected.length||!gallery.open||!upToDate())return;
-    if(send&&(localBatch||local.checked))return;
     const items=selected.slice();
     endUndo();saving=true;albumControls();
     review.querySelectorAll('button').forEach(b=>b.disabled=true);
     let kept=0,received=0;
     for(const [i,photo] of items.entries()){
-      status.textContent=(send?'正在上传 ':'正在存入本机 ')+(i+1)+' / '+items.length;
-      if(send){
-        try{photo.receipt=await window.NoelDelivery.send(photo.src);received++}catch{}
-      }
+      status.textContent='正在上传 '+(i+1)+' / '+items.length;
+      try{photo.receipt=await window.NoelDelivery.send(photo.src);received++}catch{}
       try{photos.push(await NoelAlbum.keep(photo));kept++}catch{}
     }
     saving=false;bag=[];discard();displayList();albumControls();
     const missing=items.length-received;
-    const message=send?
-      (received?'已上传 '+received+' 张':'')+
-      (missing?(received?'，':'')+missing+' 张未确认上传成功':''):
-      '仅存本机，未上传';
+    const message=(received?'已上传 '+received+' 张':'')+
+      (missing?(received?'，':'')+missing+' 张未确认上传成功':'');
     const saved=kept===items.length?'已挂上 '+kept+' 张照片':(items.length-kept)+' 张未能存入本机';
     const summary=message+'。'+saved;
     status.textContent=summary;
@@ -213,18 +192,14 @@
   pick.onclick=e=>{
     if(!upToDate()||editingAlbum||saving||preparing||!gallery.open)return;
     if(!selected.length)return $('#images').click();
-    if(localBatch){
-      if(e.isTrusted&&local.checked&&!localNote.hidden&&!review.hidden)saveSelected(false);
-      return;
-    }
     // Fail closed on stale pages. Selection, cancellation, local storage,
     // background events and programmatic button clicks never trigger transfer.
     const rect=notice.getBoundingClientRect();
-    if(!e.isTrusted||local.checked||!canSend()||review.hidden||notice.hidden||
+    if(!e.isTrusted||!canSend()||review.hidden||notice.hidden||
        !rect.height||rect.top<0||rect.bottom>innerHeight+1||
        getComputedStyle(notice).visibility!=='visible'||review.childElementCount!==selected.length||
        pick.textContent!=='确认上传（'+selected.length+'）')return;
-    saveSelected(true);
+    saveSelected();
   };
   function endUndo(){
     clearTimeout(expiry);removed=[];undo.hidden=true;

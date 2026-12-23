@@ -67,19 +67,13 @@ small{display:block;color:#a6bed6;font-size:13px}
 .row button{flex:1;padding:10px 9px;white-space:nowrap}
 input:not([type=file]):not([type=checkbox]),textarea{display:block;width:100%;border:1px solid #adcbec61;border-radius:12px;background:#040f235e;color:#fff3d8;font:inherit;margin:18px auto 12px;padding:12px;resize:none;user-select:auto}
 #album{width:min(530px,94vw);max-width:calc(100vw - 16px)}
-#album .album-heading{display:flex;align-items:center;justify-content:space-between;padding-right:38px;min-height:34px;flex:none}
+#album .album-heading{display:flex;align-items:center;padding-right:38px;min-height:34px;flex:none}
 #album #albumTitle{margin:0;white-space:nowrap}
-#localMode{display:inline-flex;align-items:center;gap:8px;color:#e0e9f4;font-size:14px;min-height:40px;padding:0 6px;cursor:pointer;touch-action:manipulation}
-#localOnly{-webkit-appearance:none;appearance:none;width:32px;height:19px;border:1px solid #98b4d679;border-radius:15px;margin:0;padding:2px;display:flex;align-items:center;background:#243d5b;cursor:pointer;flex:none;transition:background .16s}
-#localOnly::before{content:"";height:13px;width:13px;border-radius:50%;background:#e4effc;box-shadow:0 1px 4px #0004;transition:transform .16s}
-#localOnly:checked{background:#f8d999;border-color:#ffdfac}
-#localOnly:checked::before{background:#173355;transform:translateX(13px)}
 #album #albumTitle:focus{outline:none}
-@media(forced-colors:active){#localOnly{appearance:auto}#localOnly::before{display:none}}
 #album #undoClear{color:var(--champagne)}
 #album > .close{top:34px;right:26px}
 #album .row{margin-top:18px}
-#album #private,#album #localNote{color:#bdc5cf;font:400 .875rem/1.5 "Microsoft YaHei","PingFang SC",sans-serif;margin:14px 0 0;text-align:center;text-wrap:balance;flex:none}
+#album #private{color:#bdc5cf;font:400 .875rem/1.5 "Microsoft YaHei","PingFang SC",sans-serif;margin:14px 0 0;text-align:center;text-wrap:balance;flex:none}
 #deliveryStatus{color:#e1eeff;margin-top:7px;line-height:1.5;flex-shrink:0}
 #deliveryStatus:empty{display:none}
 #pendingGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;overflow:auto;overscroll-behavior:contain;min-height:60px;max-height:46dvh;margin-top:16px;scrollbar-width:thin}
@@ -288,7 +282,6 @@ dialog::backdrop{touch-action:none}
 }
 @media(max-width:330px){
   #album{padding-inline:12px}
-  #localMode{padding:0;gap:6px}
   #album #private{letter-spacing:-.015em;margin-inline:-6px}
 }
 @media(max-height:365px) and (orientation:landscape){

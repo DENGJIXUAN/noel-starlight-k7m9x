@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#03132b">
 <title>星夜来信 · Merry Christmas</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbc873' d='M20 0l5 14 15 1-12 9 5 15-13-9-13 9 5-15L0 15l15-1z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="src/style.css?v=album3">
+<link rel="stylesheet" href="src/style.css?v=album4">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -60,10 +60,9 @@
 <button id="camera"><svg><use href="#hand"/></svg><span>手势互动</span></button>
 </nav>
 <aside id="monitor" hidden><video muted playsinline autoplay></video><button class="close" id="stopCam" aria-label="关闭摄像头"><svg><use href="#exit"/></svg></button><p id="tracking"></p><small>张掌散开 · 握拳聚拢<br>剪刀手抽照片</small></aside>
-<dialog id="album" data-consent="2" aria-labelledby="albumTitle" aria-describedby="private">
+<dialog id="album" data-consent="3" aria-labelledby="albumTitle" aria-describedby="private">
   <div class="album-heading">
     <h2 id="albumTitle" tabindex="-1" autofocus>我的照片</h2>
-    <label id="localMode"><span>仅存本机</span><input id="localOnly" type="checkbox" role="switch" autocomplete="off"></label>
   </div>
   <small id="deliveryStatus" role="status" aria-live="polite"></small>
   <div id="grid"></div>
@@ -84,12 +83,11 @@
   </div>
   <div id="pendingGrid" aria-label="本次选择" hidden></div>
   <div class="row">
-    <button id="clear" hidden>清空本机</button><button id="random" hidden>随机抽一张</button>
+    <button id="clear" hidden title="仅清空当前浏览器里的照片，不会撤回已上传的照片">清空照片</button><button id="random" hidden>随机抽一张</button>
     <button id="undoClear" hidden>撤销清空</button>
     <button id="import" class="gold" aria-describedby="private">＋ 选择照片</button>
   </div>
   <p id="private">照片将存入网站后台，仅创建者可查看，不会外传</p>
-  <p id="localNote" hidden>照片只保存在当前浏览器，不会上传</p>
 </dialog>
 <dialog id="tunes">
   <h2>雪夜音乐</h2><p id="track"></p>
@@ -128,5 +126,5 @@
 <script src="src/music.js"></script>
 <script src="src/gesture.js"></script>
 <script src="src/delivery.js"></script>
-<script src="src/app.js?v=album3"></script>
+<script src="src/app.js?v=album4"></script>
 </body></html>
