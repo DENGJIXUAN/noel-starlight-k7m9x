@@ -115,7 +115,7 @@
     clear.disabled=$('#random').disabled=editingAlbum;
     undo.hidden=active||!removed.length;
     undo.disabled=editingAlbum;
-    $('#albumTitle').textContent=active?'本次选择':'我的照片';
+    $('#albumTitle').textContent=active?'本次选择':'创建圣诞相册';
     gallery.querySelector(':scope > .close').setAttribute('aria-label',active&&!saving?'取消选择':'关闭');
     review.hidden=!active;
     pick.disabled=editingAlbum||preparing||saving||Boolean(selected.length&&!canSend());
@@ -253,7 +253,7 @@
     finally{b.disabled=false}
   };
   function drawOne(){
-    if(!photos.length){say('先在「我的照片」里挂几张照片吧');return}
+    if(!photos.length){say('先点「创建圣诞相册」，选几张照片吧');return}
     if(!bag.length){
       bag=photos.slice();
       for(let i=bag.length-1;i>0;i--){

@@ -224,6 +224,7 @@ dialog::backdrop{touch-action:none}
   .dedication{font-size:clamp(12px,3.45vw,16px);margin-top:.65dvh}
   nav{width:min(94vw,426px);padding:5px;gap:2px}
   nav button,nav #scatter{flex:1;min-width:0;gap:5px;letter-spacing:0;font-size:14px;height:46px;padding:0}
+  nav #gallery{flex:1.26}
   nav #scatter{flex:1.17}
   nav button svg{width:18px}
   #num{display:none}

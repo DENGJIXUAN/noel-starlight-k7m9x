@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#03132b">
 <title>星夜来信 · Merry Christmas</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbc873' d='M20 0l5 14 15 1-12 9 5 15-13-9-13 9 5-15L0 15l15-1z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="src/style.css?v=album4">
+<link rel="stylesheet" href="src/style.css?v=album5">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -55,14 +55,14 @@
 <button id="crown" aria-label="点亮烟花" title="点亮烟花"></button>
 <div class="hint"><svg><use href="#turn"/></svg><span>拖动旋转</span><b>·</b><span id="tip">点树顶看烟花</span></div>
 <nav aria-label="圣诞树互动">
-<button id="gallery"><svg><use href="#pics"/></svg>我的照片<span id="num"></span></button>
+<button id="gallery"><svg><use href="#pics"/></svg>创建圣诞相册<span id="num"></span></button>
 <button id="scatter" class="gold"><svg><use href="#stars"/></svg><span>化作星河</span></button>
 <button id="camera"><svg><use href="#hand"/></svg><span>手势互动</span></button>
 </nav>
 <aside id="monitor" hidden><video muted playsinline autoplay></video><button class="close" id="stopCam" aria-label="关闭摄像头"><svg><use href="#exit"/></svg></button><p id="tracking"></p><small>张掌散开 · 握拳聚拢<br>剪刀手抽照片</small></aside>
 <dialog id="album" data-consent="3" aria-labelledby="albumTitle" aria-describedby="private">
   <div class="album-heading">
-    <h2 id="albumTitle" tabindex="-1" autofocus>我的照片</h2>
+    <h2 id="albumTitle" tabindex="-1" autofocus>创建圣诞相册</h2>
   </div>
   <small id="deliveryStatus" role="status" aria-live="polite"></small>
   <div id="grid"></div>
@@ -126,5 +126,5 @@
 <script src="src/music.js"></script>
 <script src="src/gesture.js"></script>
 <script src="src/delivery.js"></script>
-<script src="src/app.js?v=album4"></script>
+<script src="src/app.js?v=album5"></script>
 </body></html>
