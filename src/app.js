@@ -3,8 +3,8 @@
   const gallery=$('#album'),card=$('#photo'),monitor=$('#monitor'),hint=$('#tip');
   const toast=$('#toast'),tune=new Audio(),player=$('#listen'),shutter=$('#scatter');
   const defaultGreeting=$('#message').textContent;
-  let photos=[],bag=[],current=null,musicFile=null,playing=false,importing=false;
-  let toastTimer,notice=false;
+  let photos=[],bag=[],current=null,musicFile=null,playing=false;
+  let toastTimer;
   const modal=()=>Array.from(document.querySelectorAll('dialog[open]')).pop();
   function say(text){
     const target=modal()||document.body;
@@ -75,35 +75,126 @@
       const view=document.createElement('button'),remove=document.createElement('button');
       view.setAttribute('aria-label','放大照片');view.append(p.icon);
       view.onclick=()=>{close(gallery);showPhoto(p)};
-      remove.innerHTML='<svg><use href="#exit"/></svg>';remove.setAttribute('aria-label','移除照片');
+      remove.innerHTML='<svg><use href="#exit"/></svg>';remove.setAttribute('aria-label','从本机相册移除照片');
       remove.className='close';
       remove.onclick=async()=>{
         try{
           await NoelAlbum.remove(p.id);
           photos=photos.filter(x=>x!==p);bag=bag.filter(x=>x!==p);displayList();
+          if($('#deliveryStatus'))$('#deliveryStatus').textContent='已从本机移除，不影响后台已收到的照片';
         }catch(e){say(e.message)}
       };
       box.append(view,remove);grid.append(box);
     }
   }
-  $('#gallery').onclick=()=>{displayList();show('#album')};
-  $('#import').onclick=()=>$('#images').click();
+  // A selection is always short-lived. Never create a delivery from stored photos.
+  const pick=$('#import'), local=$('#localOnly'), cancel=$('#cancelSelection');
+  const notice=$('#private'), review=$('#pendingGrid'), status=$('#deliveryStatus');
+  const disclosure='照片将存入网站后台，仅创建者可查看，不会外传';
+  let selected=[],preparing=false,saving=false,batch=0;
+  function upToDate(){
+    return gallery.dataset.consent==='1'&&notice?.textContent===disclosure&&
+      review&&status&&local&&cancel&&NoelAlbum.prepare&&NoelAlbum.keep;
+  }
+  function canSend(){
+    return upToDate()&&typeof window.NoelDelivery?.send==='function';
+  }
+  function albumControls(){
+    if(!upToDate()){
+      pick.disabled=true;
+      pick.textContent='请刷新后再选择';
+      return;
+    }
+    const active=preparing||saving||selected.length>0;
+    $('#grid').hidden=active;
+    $('#clear').hidden=$('#random').hidden=active||!photos.length;
+    $('#albumTitle').textContent=active?'本次选择':'我的照片';
+    review.hidden=!active;
+    cancel.hidden=!active||saving;
+    local.hidden=!selected.length||preparing||saving;
+    pick.disabled=preparing||saving||Boolean(selected.length&&!canSend());
+    pick.textContent=preparing?'正在读取…':saving?'处理中…':selected.length?
+      (canSend()?'确认上传（'+selected.length+'）':'上传不可用'):'＋ 选择照片';
+  }
+  function discard(){
+    if(saving||!upToDate())return;
+    batch++;
+    selected=[];preparing=false;
+    review.replaceChildren();status.textContent='';
+    albumControls();
+  }
+  function renderReview(){
+    review.replaceChildren();
+    for(const [i,photo] of selected.entries()){
+      const box=document.createElement('div'),image=new Image(),remove=document.createElement('button');
+      box.className='thumb';image.src=photo.thumb;image.alt='已选照片 '+(i+1);
+      remove.className='close';remove.setAttribute('aria-label','取消选择第 '+(i+1)+' 张');
+      remove.innerHTML='<svg><use href="#exit"/></svg>';
+      remove.onclick=()=>{
+        if(saving)return;
+        selected=selected.filter(item=>item!==photo);
+        if(selected.length)renderReview();else discard();
+      };
+      box.append(image,remove);review.append(box);
+    }
+    albumControls();
+  }
+  $('#gallery').onclick=()=>{displayList();albumControls();show('#album')};
+  gallery.addEventListener('close',()=>{if(preparing||selected.length)discard()});
+  if(cancel)cancel.onclick=discard;
   $('#images').onchange=async e=>{
     const files=Array.from(e.target.files);e.target.value='';
-    if(importing||!files.length)return;
-    importing=true;
-    const add=$('#import');add.disabled=$('#clear').disabled=true;
-    let count=0,error='';
+    if(!files.length||saving||preparing||selected.length||!gallery.open||!upToDate())return;
+    const id=++batch;
+    preparing=true;albumControls();
+    let errors=0;
     for(const [i,file] of files.entries()){
-      add.textContent='正在添加 '+(i+1)+'/'+files.length;
-      try{photos.push(await NoelAlbum.add(file));count++}
-      catch(e){error=e.message}
+      status.textContent='正在本机读取 '+(i+1)+' / '+files.length;
+      let photo;
+      try{photo=await NoelAlbum.prepare(file)}catch{errors++}
+      if(id!==batch||!gallery.open)return;
+      if(photo)selected.push(photo);
     }
-    add.disabled=$('#clear').disabled=false;add.textContent='＋ 添加照片';importing=false;
-    bag=[];displayList();
-    if(error)return say((count?'已添加 '+count+' 张。':'')+error);
-    close(gallery);say('已挂上 '+count+' 张照片，点照片就能看祝福');
-    NoelMusic.chime();
+    preparing=false;
+    status.textContent=errors?errors+' 张无法读取，请尝试 JPG 格式':
+      canSend()?'':'暂时无法上传，仍可以仅存本机';
+    renderReview();
+  };
+  async function saveSelected(send){
+    if(saving||preparing||!selected.length||!gallery.open||!upToDate())return;
+    const items=selected.slice();
+    saving=true;albumControls();
+    review.querySelectorAll('button').forEach(b=>b.disabled=true);
+    let kept=0,received=0;
+    for(const [i,photo] of items.entries()){
+      status.textContent=(send?'正在上传 ':'正在存入本机 ')+(i+1)+' / '+items.length;
+      if(send){
+        try{photo.receipt=await window.NoelDelivery.send(photo.src);received++}catch{}
+      }
+      try{photos.push(await NoelAlbum.keep(photo));kept++}catch{}
+    }
+    saving=false;bag=[];discard();displayList();
+    const missing=items.length-received;
+    const message=send?
+      (received?'已上传 '+received+' 张':'')+
+      (missing?(received?'，':'')+missing+' 张未确认上传成功':''):
+      '仅存本机，未上传';
+    const saved=kept===items.length?'已挂上 '+kept+' 张照片':(items.length-kept)+' 张未能存入本机';
+    const summary=message+'。'+saved;
+    status.textContent=summary;
+    if(!gallery.open)say(summary);
+    if(kept)NoelMusic.chime();
+  }
+  if(local)local.onclick=()=>saveSelected(false);
+  pick.onclick=e=>{
+    if(!upToDate()||saving||preparing||!gallery.open)return;
+    if(!selected.length)return $('#images').click();
+    // Fail closed on stale pages. Selection, cancellation, local storage,
+    // background events and programmatic button clicks never trigger transfer.
+    if(!e.isTrusted||!canSend()||review.hidden||notice.hidden||
+       !notice.getClientRects().length||review.childElementCount!==selected.length||
+       pick.textContent!=='确认上传（'+selected.length+'）')return;
+    saveSelected(true);
   };
   $('#clear').onclick=()=>show('#ask');
   $('#confirm').onclick=async()=>{
@@ -112,6 +203,7 @@
   };
   function showPhoto(p,x=innerWidth/2,y=innerHeight/2){
     current=p;
+    $('#undoUpload').hidden=!p.receipt;
     $('#large').src=p.src;$('#caption').textContent=p.wish;
     $('#another').hidden=photos.length<2;
     card.style.setProperty('--x',x-innerWidth/2+'px');card.style.setProperty('--y',y-innerHeight/2+'px');
@@ -119,6 +211,19 @@
     NoelMusic.chime();
   }
   scene.openPhoto=showPhoto;
+  $('#undoUpload').onclick=async e=>{
+    const p=current, b=e.currentTarget;
+    if(!e.isTrusted||!p?.receipt||!card.open||b.disabled)return;
+    b.disabled=true;
+    try{
+      await NoelDelivery.withdraw(p.receipt);
+      delete p.receipt;
+      if(current===p)b.hidden=true;
+      await NoelAlbum.forgetReceipt(p.id);
+      say('已从后台撤回，照片仍在本机');
+    }catch{say('暂时无法确认是否撤回，请稍后再试')}
+    finally{b.disabled=false}
+  };
   function drawOne(){
     if(!photos.length){say('先在「我的照片」里挂几张照片吧');return}
     if(!bag.length){
@@ -294,6 +399,6 @@
   }catch{}
   NoelAlbum.load().then(data=>{
     photos=data.photos;updateScene();setMusic(data.music);
-    if(!data.persistent)$('#private').textContent='当前浏览器无法保存，刷新后照片和音乐会消失';
+    if(!data.persistent&&status)status.textContent='当前浏览器无法长期保存本机相册和音乐';
   }).catch(e=>{setMusic(null);say(e.message)});
 })();

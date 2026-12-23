@@ -1,4 +1,6 @@
 @font-face{font-family:Winter;src:url(../assets/great-vibes-latin-400-normal.woff2) format("woff2");font-display:swap}
+#undoUpload{display:block;margin:10px auto 0;color:#ffe9bf;background:#03162dd9;padding:9px 16px;border-radius:24px;font-size:14px;min-height:40px}
+#undoUpload[hidden]{display:none}
 *{box-sizing:border-box}
 :root{--champagne:#ffe6b4;--line:rgba(197,222,255,.25);--song:"Songti SC","STSong","SimSun",serif;--edge:clamp(20px,3vw,62px);--bottom:max(4.25dvh,env(safe-area-inset-bottom))}
 body{margin:0;background:#02122a;color:#f2f6ff;font:14px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;overflow:hidden;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -65,6 +67,24 @@ small{display:block;color:#a6bed6;font-size:13px}
 .row button{flex:1;padding:10px 9px;white-space:nowrap}
 input:not([type=file]),textarea{display:block;width:100%;border:1px solid #adcbec61;border-radius:12px;background:#040f235e;color:#fff3d8;font:inherit;margin:18px auto 12px;padding:12px;resize:none;user-select:auto}
 #album{width:min(530px,94vw)}
+#album #private{color:#ffe6b4;font-size:15px;line-height:1.6;margin:0;text-wrap:balance}
+#deliveryStatus{color:#e1eeff;margin-top:7px;line-height:1.5;flex-shrink:0}
+#deliveryStatus:empty{display:none}
+#pendingGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;overflow:auto;overscroll-behavior:contain;min-height:60px;max-height:46dvh;margin-top:16px;scrollbar-width:thin}
+#pendingGrid .thumb{background:#02102280;border-radius:10px;overflow:hidden}
+#pendingGrid img{display:block;object-fit:contain}
+#album #cancelSelection{border:none;background:none;backdrop-filter:none;flex:.65}
+#album #localOnly{flex:1}
+#album #import{flex:1.48}
+@media(max-width:440px){
+  #pendingGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #album #private{font-size:14px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #pendingGrid{margin-top:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
+  #album #private{font-size:14px}
+  #album .row{margin-top:10px}
+}
 #grid{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px;max-height:48dvh;overflow:auto;scrollbar-width:thin}
 #grid:empty:before{content:"把喜欢的照片挂到树上吧";grid-column:1/-1;border:1px dashed #779bc4a1;border-radius:12px;padding:36px 0;text-align:center;color:#cfdeee}
 .thumb{position:relative;aspect-ratio:1}

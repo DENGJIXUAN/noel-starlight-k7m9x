@@ -203,7 +203,20 @@
     }
   }
 
+  async function keep(photo) {
+    await store('photos', 'readwrite', s => s.add(photo), () => temporary.set(photo.id, { ...photo }));
+    return photo;
+  }
+
   window.NoelAlbum = {
+    prepare, keep,
+    async forgetReceipt(id) {
+      await store('photos','readwrite',s=>{
+        const req=s.get(id);
+        req.onsuccess=()=>{ if(req.result){const p=req.result;delete p.receipt;s.put(p)} };
+        return req;
+      },()=>{ const p=temporary.get(id);if(p)delete p.receipt });
+    },
     async load() {
       const persistent = !!(await connect());
       const [photos, music] = await Promise.all([
@@ -213,9 +226,7 @@
       return { photos, music: music || null, persistent };
     },
     async add(file) {
-      const photo = await prepare(file);
-      await store('photos', 'readwrite', s => s.add(photo), () => temporary.set(photo.id, { ...photo }));
-      return photo;
+      return keep(await prepare(file));
     },
     async remove(id) {
       await store('photos', 'readwrite', s => s.delete(id), () => temporary.delete(id));
