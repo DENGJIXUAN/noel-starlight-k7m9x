@@ -234,6 +234,26 @@
     async clear() {
       await store('photos', 'readwrite', s => s.clear(), () => temporary.clear());
     },
+    // Capture only the records actually removed by this transaction. The
+    // caller holds them briefly in memory for undo, never in a second store.
+    async clearForUndo() {
+      return store('photos','readwrite',s=>{
+        const removed=s.getAll();
+        s.clear();
+        return removed;
+      },()=>{
+        const removed=Array.from(temporary.values());
+        temporary.clear();
+        return removed;
+      });
+    },
+    async restore(records) {
+      await store('photos','readwrite',s=>{
+        for(const record of records)s.add(record);
+      },()=>{
+        for(const record of records)if(!temporary.has(record.id))temporary.set(record.id,record);
+      });
+    },
     async saveMusic(file) {
       await store('audio', 'readwrite', s => file ? s.put(file, 'music') : s.delete('music'),
         () => { tempMusic = file || null; });
