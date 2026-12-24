@@ -248,7 +248,7 @@
       delete p.receipt;
       if(current===p)b.hidden=true;
       await NoelAlbum.forgetReceipt(p.id);
-      say('已从后台撤回，照片仍在本机');
+      say('撤回成功');
     }catch{say('暂时无法确认是否撤回，请稍后再试')}
     finally{b.disabled=false}
   };
