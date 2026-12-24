@@ -113,8 +113,13 @@ function constellation(canvas,onFallback) {
     ctx.putImageData(img,0,0);return c;
   }
   const atlas=document.createElement('canvas');atlas.width=96*colors.length;atlas.height=96*5;
-  const ac=atlas.getContext('2d');
-  for(let j=0;j<5;j++)for(let i=0;i<colors.length;i++)ac.drawImage(sprite(j,i),96*i,96*j);
+  const ac=atlas.getContext('2d',{willReadFrequently:true});
+  function buildAtlas(){
+    ac.clearRect(0,0,atlas.width,atlas.height);
+    for(let j=0;j<5;j++)for(let i=0;i<colors.length;i++)ac.drawImage(sprite(j,i),96*i,96*j);
+  }
+  buildAtlas();
+  atlas.addEventListener('contextrestored',buildAtlas);
   const buffer=new Float32Array((N*2+46500)*6);
   let gpu,program,position,ctx;
   function setup(){
@@ -175,6 +180,7 @@ function constellation(canvas,onFallback) {
       canvas=next;onFallback(next);gpu=null;
     }
     ctx=canvas.getContext('2d');
+    canvas.addEventListener('contextrestored',buildAtlas);
   }
   try{
     gpu=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:true,premultipliedAlpha:true});
@@ -191,6 +197,7 @@ function constellation(canvas,onFallback) {
   }
   function render(state,extra){
     const {w,h,dpr,top,span,base,t,angle,tilt,f,quiet}=state;
+    if(gpu&&gpu.isContextLost())software();
     ptr=0;
     const ca=cos(angle),sa=sin(angle),rise=sin(tilt),mix=f*f*(3-2*f),unit=pow(span/530,.68);
     const center=w/2,orbit=w*.598,galH=h*.533,spin=angle+1.6*(1-mix)**2;
@@ -249,7 +256,8 @@ function constellation(canvas,onFallback) {
       gl.bufferSubData(gl.ARRAY_BUFFER,0,buffer.subarray(0,ptr));
       gl.drawArrays(gl.POINTS,0,ptr/6);
     }else{
-      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+      ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
       ctx.globalCompositeOperation='lighter';
       for(let i=0;i<ptr;i+=6){
         const size=buffer[i+2];

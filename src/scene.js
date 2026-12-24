@@ -10,10 +10,11 @@ const scene=(()=>{
   let w,h,dpr,top,span,base,crown,R,angle=.5,speed=0,tilt=0,t=0,f=0,spread=false;
   let dragging=null,hover=null,footprints=[],album=[],still=false,vx=0,vy=0;
   const show=winterShow(back,ctx,glow,flare,reduce,touch);
-  let lastTime=0,stamp=0,shot=0,trail=[],slowFrames=0;
+  let lastTime=0,stamp=0,shot=0,trail=[],slowFrames=0,lastRatio=0;
   function resize(){
     w=innerWidth;h=innerHeight;
-    dpr=min(devicePixelRatio||1,touch?2:2.4,Math.sqrt((touch?1650000:4400000)/(w*h)));
+    lastRatio=devicePixelRatio||1;
+    dpr=min(lastRatio,touch?2:2.4,Math.sqrt((touch?1650000:4400000)/(w*h)));
     const portrait=w<=h;
     base=h*(h<610&&!portrait?.82:portrait?.8:.825);
     crown=h*(portrait?.274:.233);
@@ -32,7 +33,6 @@ const scene=(()=>{
       if(canvas.width!==Math.round(w*dpr))canvas.width=Math.round(w*dpr);
       if(canvas.height!==Math.round(h*dpr))canvas.height=Math.round(h*dpr);
     }
-    back.setTransform(dpr,0,0,dpr,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
     Object.assign(star.style,{left:w/2+'px',top:crown+'px',width:max(48,2.5*R)+'px',height:max(48,2.5*R)+'px'});
     fitMessage();
   }
@@ -59,9 +59,21 @@ const scene=(()=>{
     }
     c.fill();
   }
+  // Browsers may restore a 2D context with the identity transform. Clear
+  // the full backing bitmap, then map the logical scene to its actual size.
+  function beginLayer(c){
+    const target=c.canvas;
+    if(typeof c.reset==='function')c.reset();
+    else{
+      c.setTransform(1,0,0,1,0,0);
+      c.clearRect(0,0,target.width,target.height);
+      c.globalAlpha=1;c.globalCompositeOperation='source-over';c.beginPath();
+    }
+    c.setTransform(target.width/w,0,0,target.height/h,0,0);
+  }
   function environment(){
     const c=back;
-    c.clearRect(0,0,w,h);
+    beginLayer(c);
     c.globalCompositeOperation='lighter';
     glow(c,w*.5,top+span*.645,span*(.63+f*.6),span*.75,'21,101,243',.28);
     glow(c,w*.5,base-.01*span,span*.95,span*.166,'41,137,255',.56*(1-f));
@@ -233,6 +245,8 @@ const scene=(()=>{
     if(now-lastTime<(touch?(still?64:dragging?15:30):12))return;
     lastTime=now;
     if(document.hidden)return;
+    if(innerWidth<1||innerHeight<1)return;
+    if(lastRatio!==(devicePixelRatio||1)||w!==innerWidth||h!==innerHeight)resize();
     const started=performance.now();
     t+=dt*(reduce?.45:1);
     const target=spread?1:0;
@@ -243,7 +257,7 @@ const scene=(()=>{
     if(!still)angle+=dt*(speed+vx);
     tilt=max(-.19,min(.19,tilt*(dragging?1:exp(-dt*3.3))+vy*dt));
     environment();
-    ctx.clearRect(0,0,w,h);
+    beginLayer(ctx);
     tree.render({w,h,dpr,top,span,base,t,angle,tilt,f,spread,quiet:reduce,low:slowFrames>=16},show.render);
     if(f<1){trimmings();topper()}
     if(trail.length)effects();
@@ -326,6 +340,8 @@ const scene=(()=>{
     pending=requestAnimationFrame(resize);
   }
   resize();window.addEventListener('resize',layout);document.fonts.ready.then(layout);
+  for(const layer of [bg,fg])layer.addEventListener('contextrestored',layout);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)layout()});
   window.addEventListener('pageshow',layout);
   window.addEventListener('orientationchange',()=>{dragging=null;setTimeout(layout,260)});
   requestAnimationFrame(frame);
