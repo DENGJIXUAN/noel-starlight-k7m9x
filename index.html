@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://snowy-noel-k7m9x.floralmallard64.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob: https://snowy-noel-k7m9x.floralmallard64.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="点亮一棵属于你的圣诞树。愿你岁岁欢喜，年年有光。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#03132b">
@@ -109,6 +109,7 @@
   <p>张开手掌，圣诞树就会散开。左右挥手可以转动星河，握拳可以让星光重新聚拢。</p>
   <p>挂上照片后，在星河里比个剪刀手，就能随机抽一张。握拳可以收起照片。</p>
   <small id="privacyNote">只在本机识别手势，不录音，不上传画面。</small>
+  <p id="handLoading" role="status"></p>
   <div class="row"><button data-close>暂不开启</button><button id="enable" class="gold">开启摄像头</button></div>
 </dialog>
 <dialog id="photo">
@@ -126,7 +127,7 @@
 <script src="src/scene.js?v=hand3"></script>
 <script src="src/album.js?v=album3"></script>
 <script src="src/music.js"></script>
-<script src="src/gesture.js?v=hand3"></script>
+<script src="src/gesture.js?v=hand5"></script>
 <script src="src/delivery.js"></script>
 <script src="src/app.js?v=album5"></script>
 </body></html>
