@@ -7,15 +7,44 @@
   // Keep at most one frame in flight so slow inference never delays the scene.
   function handWorker() {
     let recognizer;
+    async function loadModel(url){
+      const response=await fetch(url,{cache:'force-cache'});
+      if(!response.ok)throw Error('Model HTTP '+response.status);
+      if(!response.body?.getReader)return new Uint8Array(await response.arrayBuffer());
+      const reader=response.body.getReader(),chunks=[];
+      let size=0,last=-1;
+      while(true){
+        const {done,value}=await reader.read();
+        if(done)break;
+        size+=value.length;chunks.push(value);
+        const progress=Math.min(100,Math.floor(100*size/8373440));
+        if(progress!==last){last=progress;self.postMessage({progress})}
+      }
+      const bytes=new Uint8Array(size);
+      let offset=0;
+      for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}
+      return bytes;
+    }
     self.onmessage = async ({ data: { base, model, frame, time } }) => {
       try {
         if (base) {
-          const { FilesetResolver, GestureRecognizer } = await import(base + 'vision_bundle.mjs');
-          const wasm = await FilesetResolver.forVisionTasks(base + 'wasm');
-          recognizer = await GestureRecognizer.createFromOptions(wasm, {
-            baseOptions: { modelAssetPath: model, delegate: 'CPU' },
+          const [bytes,lib,wasm]=await Promise.all([
+            loadModel(model),import(base+'vision_bundle.mjs'),import(base+'vision_bundle.mjs').then(async api=>{
+              const files=await api.FilesetResolver.forVisionTasks(base+'wasm');
+              const res=await fetch(files.wasmBinaryPath,{cache:'force-cache'});
+              if(!res.ok)throw Error('Runtime HTTP '+res.status);
+              const binary=await res.arrayBuffer();
+              files.wasmBinaryPath=URL.createObjectURL(new Blob([binary],{type:'application/wasm'}));
+              return files;
+            })
+          ]);
+          self.postMessage({stage:'正在启动识别引擎'});
+          try{
+          recognizer = await lib.GestureRecognizer.createFromOptions(wasm, {
+            baseOptions: { modelAssetBuffer: bytes, delegate: 'CPU' },
             runningMode: 'VIDEO', numHands: 1
           });
+          }finally{URL.revokeObjectURL(wasm.wasmBinaryPath)}
           self.postMessage({ ready: true });
           return;
         }
@@ -86,7 +115,7 @@
     stop();
     return new Promise((resolve, reject) => {
       let worker, stream, timeout, raf, url, lastStatus, ready = false, busy = false;
-      let lastTime = -1, sent = -100;
+      let lastTime = -1, sent = -100, attempts=0;
       const session = current = { end };
       const base = new URL('assets/hand/', document.baseURI).href;
       const model = base + 'gesture_recognizer.task';
@@ -111,7 +140,15 @@
       }
 
       function failed() {
-        end(new Error(ready ? '手势识别已中断' : '手势加载失败，请检查网络或换用新版 Chrome 或 Edge'));
+        if(current!==session)return;
+        if(!ready&&attempts<2){
+          clearTimeout(timeout);
+          worker?.terminate();
+          status('连接中断，正在重试');
+          timeout=setTimeout(startWorker,900);
+          return;
+        }
+        end(new Error(ready ? '手势识别已中断' : '识别资源加载失败，请检查网络后重试'));
       }
 
       async function tick(now) {
@@ -161,14 +198,29 @@
         }
         if (current !== session) return;
         clearTimeout(timeout);
-        status('正在加载手势识别');
+        startWorker();
+      }
+      function startWorker(){
+        if(current!==session)return;
+        attempts++;
+        status('正在准备手势识别');
+        if(url)URL.revokeObjectURL(url);
         url = URL.createObjectURL(new Blob(['(', handWorker.toString(), ')()'], { type: 'text/javascript' }));
         worker = new Worker(url);
-        worker.onerror = failed;
+        const active=worker;
+        function arm(){
+          clearTimeout(timeout);timeout=setTimeout(failed,120000);
+        }
+        worker.onerror = ()=>{if(active===worker)failed()};
         worker.onmessageerror = failed;
-        timeout = setTimeout(failed, 60000);
+        arm();
         worker.onmessage = ({ data }) => {
-          if (current !== session) return;
+          if (current !== session||worker!==active) return;
+          if(data.progress!=null||data.stage){
+            arm();
+            status(data.stage||('手势模型 '+data.progress+'%'));
+            return;
+          }
           if (data.error) return failed();
           if (data.ready) {
             clearTimeout(timeout);
