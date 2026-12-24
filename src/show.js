@@ -135,13 +135,13 @@ function winterShow(back,front,glow,flare,quiet,touch){
       }
       // Each burning fragment follows its own drag and gravity curve.
       const stride=gpu?1:2;
-      const samples=gpu?(touch?14:20):6;
+      const samples=gpu?(touch?10:13):7;
       const skyFloor=h*.799;
       // Short-lived secondary stars fill the inner crown of each shell.
       const core=fade*smooth(age*6)*smooth((1.37-age)*1.4);
       if(core>.01){
         const k=1-exp(-2.9*age);
-        const count=touch?120:240;
+        const count=(!gpu||touch)?120:205;
         for(let i=0;i<count;i++){
           const q=dust[i],l=r*(.14+.63*q.phase)*k;
           const xx=x+l*q.dx,yy=y+l*q.dy+r*.13*age*age;
@@ -361,10 +361,12 @@ function winterShow(back,front,glow,flare,quiet,touch){
     glow(c,0,0,w*.226,7.55*scale,'255,209,153',.45);c.restore();
     // Irregular filaments run inside the particulate arms.
     const cp=cos(spin),sp=sin(spin),slant=.155-crowd*.065,lean=.248+sin(tilt)*.67;
-    const count=touch?168:253;
+    const count=touch||S.low?130:200;
     for(let j=0;j<12;j++){
       const arm=j%4,hue=[7,11,0,10][arm];
-      let previous;
+      c.strokeStyle=rgba(j>=8?5:hue,1);
+      c.lineWidth=j>=8?.82:1.21;
+      c.beginPath();
       for(let i=1;i<=count;i++){
         const r=1.13*i/count;
         const a=arm*1.570796+6.12*pow(r,.74)+.09*sin(j*194+r*18+t*.24)+(j/4-1.33)*.085;
@@ -372,12 +374,11 @@ function winterShow(back,front,glow,flare,quiet,touch){
         const lens=(1+rhythm*.48)/(1-.22*Z);
         const x=cx+w*.598*X*lens,y=cy+h*(Z*lean+.033*sin(a*2+r*3)-X*slant+.012*sin(j*2.3+r*13+t*.37))*lens;
         const shine=light*limit((1.17-r)*2)*(.62+Z*.28)*(1-.45*crowd);
-        if(previous){
-          c.strokeStyle=rgba(j>=8?5:hue,1);
-          c.lineWidth=j>=8?.82:1.21;c.globalAlpha=shine*(j>=8?.4:.36);
-          c.beginPath();c.moveTo(previous[0],previous[1]);c.lineTo(x,y);c.stroke();
+        c.lineTo(x,y);
+        if(i%10===0||i===count){
+          c.globalAlpha=shine*(j>=8?.4:.36);
+          c.stroke();c.beginPath();c.moveTo(x,y);
         }
-        previous=[x,y];
         if(i%4===1&&j<6){
           const fogSize=scale*(68+42*cos(i*.22+t*.3+j));
           emit(x,y,fogSize,.038*shine,hue,2);

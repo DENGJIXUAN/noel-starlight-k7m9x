@@ -10,7 +10,16 @@ const scene=(()=>{
   let w,h,dpr,top,span,base,crown,R,angle=.5,speed=0,tilt=0,t=0,f=0,spread=false;
   let dragging=null,hover=null,footprints=[],album=[],still=false,vx=0,vy=0;
   const show=winterShow(back,ctx,glow,flare,reduce,touch);
-  let lastTime=0,stamp=0,shot=0,trail=[],slowFrames=0,lastRatio=0;
+  let lastTime=0,stamp=0,shot=0,trail=[],slowFrames=0,lastRatio=0,lightRatio=1,drawCost=0;
+  function sizeLights(){
+    // Render the soft light layer at its own resolution. Keep fine linework,
+    // photos, and lettering at the full device resolution.
+    const limit=slowFrames>=16?950000:1750000;
+    lightRatio=min(dpr,touch?1.65:1.35,Math.sqrt(limit/(w*h)));
+    const pw=max(1,Math.round(w*lightRatio)),ph=max(1,Math.round(h*lightRatio));
+    if(gl.width!==pw)gl.width=pw;
+    if(gl.height!==ph)gl.height=ph;
+  }
   function resize(){
     w=innerWidth;h=innerHeight;
     lastRatio=devicePixelRatio||1;
@@ -29,7 +38,8 @@ const scene=(()=>{
     top=crown+min(.04*h,.064*span);
     base=top+span*1.028;
     R=min(span*.059,h*.034);
-    for(const canvas of [bg,gl,fg]){
+    sizeLights();
+    for(const canvas of [bg,fg]){
       if(canvas.width!==Math.round(w*dpr))canvas.width=Math.round(w*dpr);
       if(canvas.height!==Math.round(h*dpr))canvas.height=Math.round(h*dpr);
     }
@@ -63,12 +73,9 @@ const scene=(()=>{
   // the full backing bitmap, then map the logical scene to its actual size.
   function beginLayer(c){
     const target=c.canvas;
-    if(typeof c.reset==='function')c.reset();
-    else{
-      c.setTransform(1,0,0,1,0,0);
-      c.clearRect(0,0,target.width,target.height);
-      c.globalAlpha=1;c.globalCompositeOperation='source-over';c.beginPath();
-    }
+    c.setTransform(1,0,0,1,0,0);
+    c.clearRect(0,0,target.width,target.height);
+    c.globalAlpha=1;c.globalCompositeOperation='source-over';c.beginPath();
     c.setTransform(target.width/w,0,0,target.height/h,0,0);
   }
   function environment(){
@@ -137,20 +144,26 @@ const scene=(()=>{
     c.globalCompositeOperation='lighter';
     // Individual spun-gold threads appear only on the near face.
     const opacity=(1-f/.72)**2;
+    const steps=slowFrames>=16?175:275;
     for(let line=0;line<4;line++){
-      let old=null;
-      for(let i=0;i<=380;i++){
-        const u=i/380,a=27.9*pow(u,.855)+.5,phi=a+angle;
+      let lastX,lastY,remaining=0;
+      c.strokeStyle=line===0?'#fff2bd':'#ffbf52';c.lineWidth=line===0?1.22:.73;
+      for(let i=0;i<=steps;i++){
+        const u=i/steps,a=27.9*pow(u,.855)+.5,phi=a+angle;
         const z=cos(phi),r=.018+.465*u+(.002+.015*u)*sin(a*2+line*.89);
         const y=.022+.94*u+.015*sin(a*1.042+line*.7);
         const xx=w/2+sin(phi)*r*span*(1+.11*z*r),yy=top+span*(y+z*r*(.105+tilt));
-        if(old&&z>-.14){
-          c.globalAlpha=opacity*(.13+max(0,z)*.47)*min(1,u*4+.1);
-          c.strokeStyle=line===0?'#fff2bd':'#ffbf52';c.lineWidth=line===0?1.22:.73;
-          c.beginPath();c.moveTo(...old);c.lineTo(xx,yy);c.stroke();
-        }
-        old=[xx,yy];
+        if(i&&z>-.14){
+          if(!remaining){
+            c.globalAlpha=opacity*(.13+max(0,z)*.47)*min(1,u*4+.1);
+            c.beginPath();c.moveTo(lastX,lastY);remaining=4;
+          }
+          c.lineTo(xx,yy);
+          if(!--remaining)c.stroke();
+        }else if(remaining){c.stroke();remaining=0}
+        lastX=xx;lastY=yy;
       }
+      if(remaining)c.stroke();
     }
     c.restore();
     // Hanging ornaments on alternate branch tips.
@@ -242,11 +255,16 @@ const scene=(()=>{
   function frame(now){
     requestAnimationFrame(frame);
     const dt=min(.065,(now-lastTime)*.001||.016);
-    if(now-lastTime<(touch?(still?64:dragging?15:30):12))return;
+    if(now-lastTime<(still?60:touch&&slowFrames>=16&&!dragging?29:12))return;
     lastTime=now;
     if(document.hidden)return;
     if(innerWidth<1||innerHeight<1)return;
     if(lastRatio!==(devicePixelRatio||1)||w!==innerWidth||h!==innerHeight)resize();
+    if(slowFrames<16&&!still){
+      const late=dt>.021||drawCost>17;
+      slowFrames=max(0,slowFrames+(late?2:-1));
+      if(slowFrames>=16)sizeLights();
+    }
     const started=performance.now();
     t+=dt*(reduce?.45:1);
     const target=spread?1:0;
@@ -258,11 +276,11 @@ const scene=(()=>{
     tilt=max(-.19,min(.19,tilt*(dragging?1:exp(-dt*3.3))+vy*dt));
     environment();
     beginLayer(ctx);
-    tree.render({w,h,dpr,top,span,base,t,angle,tilt,f,spread,quiet:reduce,low:slowFrames>=16},show.render);
+    tree.render({w,h,dpr:lightRatio,top,span,base,t,angle,tilt,f,spread,quiet:reduce,low:slowFrames>=16},show.render);
     if(f<1){trimmings();topper()}
     if(trail.length)effects();
     drawCards();
-    if(slowFrames<16)slowFrames=max(0,slowFrames+(performance.now()-started>30?2:-1));
+    drawCost=performance.now()-started;
   }
   function hit(x,y){
     const ordered=footprints.slice().reverse();
