@@ -10,11 +10,12 @@ const scene=(()=>{
   let w,h,dpr,top,span,base,crown,R,angle=.5,speed=0,tilt=0,t=0,f=0,spread=false;
   let dragging=null,hover=null,footprints=[],album=[],still=false,vx=0,vy=0;
   const show=winterShow(back,ctx,glow,flare,reduce,touch);
-  let lastTime=0,stamp=0,shot=0,trail=[],slowFrames=0,lastRatio=0,lightRatio=1,drawCost=0;
+  let lastTime=0,stamp=0,shot=0,trail=[],slowFrames=0,lastRatio=0,lightRatio=1,drawCost=0,usingHands=false;
+  const preview=$('#monitor');
   function sizeLights(){
     // Render the soft light layer at its own resolution. Keep fine linework,
     // photos, and lettering at the full device resolution.
-    const limit=slowFrames>=16?950000:1750000;
+    const limit=usingHands?680000:slowFrames>=16?950000:1750000;
     lightRatio=min(dpr,touch?1.65:1.35,Math.sqrt(limit/(w*h)));
     const pw=max(1,Math.round(w*lightRatio)),ph=max(1,Math.round(h*lightRatio));
     if(gl.width!==pw)gl.width=pw;
@@ -255,12 +256,16 @@ const scene=(()=>{
   function frame(now){
     requestAnimationFrame(frame);
     const dt=min(.065,(now-lastTime)*.001||.016);
-    if(now-lastTime<(still?60:touch&&slowFrames>=16&&!dragging?29:12))return;
+    if(now-lastTime<(still?60:usingHands?32:touch&&slowFrames>=16&&!dragging?29:12))return;
     lastTime=now;
     if(document.hidden)return;
     if(innerWidth<1||innerHeight<1)return;
     if(lastRatio!==(devicePixelRatio||1)||w!==innerWidth||h!==innerHeight)resize();
-    if(slowFrames<16&&!still){
+    if(usingHands!==!preview.hidden){
+      usingHands=!preview.hidden;
+      sizeLights();
+    }
+    if(slowFrames<16&&!still&&!usingHands){
       const late=dt>.021||drawCost>17;
       slowFrames=max(0,slowFrames+(late?2:-1));
       if(slowFrames>=16)sizeLights();
@@ -276,7 +281,7 @@ const scene=(()=>{
     tilt=max(-.19,min(.19,tilt*(dragging?1:exp(-dt*3.3))+vy*dt));
     environment();
     beginLayer(ctx);
-    tree.render({w,h,dpr:lightRatio,top,span,base,t,angle,tilt,f,spread,quiet:reduce,low:slowFrames>=16},show.render);
+    tree.render({w,h,dpr:lightRatio,top,span,base,t,angle,tilt,f,spread,quiet:reduce,low:usingHands||slowFrames>=16},show.render);
     if(f<1){trimmings();topper()}
     if(trail.length)effects();
     drawCards();
