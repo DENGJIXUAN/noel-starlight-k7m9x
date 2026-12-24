@@ -121,7 +121,8 @@ function constellation(canvas,onFallback) {
   buildAtlas();
   atlas.addEventListener('contextrestored',buildAtlas);
   const buffer=new Float32Array((N*2+46500)*6);
-  let gpu,program,position,ctx;
+  let gpu,program,position,ctx,retryAt=Infinity,retries=0;
+  const glOptions={alpha:false,antialias:false,depth:false,preserveDrawingBuffer:true,premultipliedAlpha:true};
   function setup(){
     let gl=gpu;
     program=gl.createProgram();
@@ -175,15 +176,34 @@ function constellation(canvas,onFallback) {
   function software(){
     if(ctx)return;
     if(gpu){
+      canvas.removeEventListener('webglcontextlost',software);
       const next=canvas.cloneNode(false);
       canvas.replaceWith(next);
       canvas=next;onFallback(next);gpu=null;
+      retryAt=performance.now()+1100;
     }
     ctx=canvas.getContext('2d');
     canvas.addEventListener('contextrestored',buildAtlas);
   }
+  // Show the fallback immediately during driver reset. Only swap back once
+  // a fresh context has successfully prepared all shaders and textures.
+  function recover(){
+    const next=canvas.cloneNode(false);
+    retryAt=performance.now()+Math.min(20000,1800*2**Math.min(++retries,4));
+    try{
+      gpu=next.getContext('webgl',glOptions);
+      if(!gpu)return;
+      setup();
+      if(gpu.isContextLost()){gpu=null;return}
+    }catch{gpu=null;return}
+    canvas.removeEventListener('contextrestored',buildAtlas);
+    canvas.replaceWith(next);
+    canvas=next;onFallback(next);ctx=null;
+    canvas.addEventListener('webglcontextlost',software,{once:true});
+    retryAt=Infinity;retries=0;
+  }
   try{
-    gpu=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:true,premultipliedAlpha:true});
+    gpu=canvas.getContext('webgl',glOptions);
     if(gpu){
       setup();
       canvas.addEventListener('webglcontextlost',software,{once:true});
@@ -198,12 +218,13 @@ function constellation(canvas,onFallback) {
   function render(state,extra){
     const {w,h,dpr,top,span,base,t,angle,tilt,f,quiet}=state;
     if(gpu&&gpu.isContextLost())software();
+    if(!gpu&&performance.now()>=retryAt)recover();
     ptr=0;
     const ca=cos(angle),sa=sin(angle),rise=sin(tilt),mix=f*f*(3-2*f),unit=pow(span/530,.68);
     const center=w/2,orbit=w*.598,galH=h*.533,spin=angle+1.6*(1-mix)**2;
     const cb=cos(spin),sb=sin(spin),depth=span*(.105+rise);
-    const stride=gpu?(state.low?2:1):(state.low?4:2);
-    const modest=state.low?1.18:1;
+    const stride=gpu?(state.low?2:1):(state.low?6:3);
+    const modest=gpu?(state.low?1.18:1):(state.low?1.41:1.16);
     const pulse=quiet?0:sin(f*Math.PI)**2;
     const press=quiet?0:.078*max(0,sin(min(1,f/.29)*Math.PI));
     const crowd=max(0,1-min(1,w/h/1.42));
