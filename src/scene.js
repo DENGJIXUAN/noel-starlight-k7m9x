@@ -1,14 +1,16 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const scene=(()=>{
-  const bg=$('#behind'),fg=$('#front'),gl=$('#lights'),star=$('#crown');
-  const back=bg.getContext('2d'),ctx=fg.getContext('2d'),tree=constellation(gl);
+  const bg=$('#behind'),fg=$('#front'),star=$('#crown');
+  let gl=$('#lights');
+  const back=bg.getContext('2d'),ctx=fg.getContext('2d'),tree=constellation(gl,next=>{gl=next});
   const {sin,cos,PI,random,pow,abs,min,max,exp}=Math,tau=PI*2;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
   let w,h,dpr,top,span,base,crown,R,angle=.5,speed=0,tilt=0,t=0,f=0,spread=false;
   let dragging=null,hover=null,footprints=[],album=[],still=false,vx=0,vy=0;
-  let lastTime=0,stamp=0,shot=0,bursts=[],after=[],trail=[];
+  const show=winterShow(back,ctx,glow,flare,reduce,touch);
+  let lastTime=0,stamp=0,shot=0,trail=[],slowFrames=0;
   function resize(){
     w=innerWidth;h=innerHeight;
     dpr=min(devicePixelRatio||1,touch?2:2.4,Math.sqrt((touch?1650000:4400000)/(w*h)));
@@ -189,31 +191,8 @@ const scene=(()=>{
     glow(c,0,0,.48,.48,'255,254,222',1);
     c.restore();
   }
-  function fireworks(x,y){
-    after.push({x,y,when:t,color:'255,201,99',size:.23},{x:w*.246,y:h*.36,when:t+.28,color:'150,223,255',size:.34},{x:w*.769,y:h*.33,when:t+.62,color:'255,194,87',size:.33},{x:w*.655,y:h*.482,when:t+1.02,color:'247,208,255',size:.24});
-    window.NoelMusic?.chime();
-  }
   function effects(){
-    for(const b of after){
-      if(b.when>t)continue;
-      for(let i=0;i<115;i++) {
-        const a=tau*random(),s=b.size*span*(.32+random()*.8);
-        bursts.push({x:b.x,y:b.y,xv:cos(a)*s,yv:sin(a)*s,start:t,life:1.15+random()*.89,c:b.color});
-      }
-    }
-    after=after.filter(b=>b.when>t);
-    bursts=bursts.filter(b=>b.life>t-b.start);
     ctx.save();ctx.globalCompositeOperation='lighter';
-    for(let b of bursts){
-      const elapsed=t-b.start,k=1-exp(-elapsed*1.85),p=elapsed/b.life;
-      const x=b.x+b.xv*k,y=b.y+b.yv*k+span*.062*elapsed*elapsed;
-      const a=1-p;
-      ctx.fillStyle='rgba('+b.c+','+a+')';
-      ctx.strokeStyle='rgba('+b.c+','+a*.62+')';
-      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-b.xv*.32*(1-k),y-b.yv*.32*(1-k)-elapsed*6);ctx.stroke();
-      if(p<.59)glow(ctx,x,y,7,7,b.c,(.6-p)*.64);
-      flare(ctx,x,y,3*a+.6);
-    }
     trail=trail.filter(p=>t-p.start<.68);
     for(const p of trail){
       const u=(t-p.start)/.68;
@@ -254,19 +233,22 @@ const scene=(()=>{
     if(now-lastTime<(touch?(still?64:dragging?15:30):12))return;
     lastTime=now;
     if(document.hidden)return;
+    const started=performance.now();
     t+=dt*(reduce?.45:1);
     const target=spread?1:0;
-    f+=max(-dt*.66,min(dt*.66,target-f));
+    const rate=spread?.588:.69;
+    f+=max(-dt*rate,min(dt*rate,target-f));
     speed+=((hover||dragging||still||reduce?0:.137)-speed)*(1-exp(-dt*6));
     vx*=exp(-dt*8);vy*=exp(-dt*11);
     if(!still)angle+=dt*(speed+vx);
     tilt=max(-.19,min(.19,tilt*(dragging?1:exp(-dt*3.3))+vy*dt));
     environment();
-    tree.render({w,h,dpr,top,span,base,t,angle,tilt,f});
     ctx.clearRect(0,0,w,h);
+    tree.render({w,h,dpr,top,span,base,t,angle,tilt,f,spread,quiet:reduce,low:slowFrames>=16},show.render);
     if(f<1){trimmings();topper()}
-    if(after.length||bursts.length||trail.length)effects();
+    if(trail.length)effects();
     drawCards();
+    if(slowFrames<16)slowFrames=max(0,slowFrames+(performance.now()-started>30?2:-1));
   }
   function hit(x,y){
     const ordered=footprints.slice().reverse();
@@ -310,7 +292,7 @@ const scene=(()=>{
   };
   fg.onlostpointercapture=fg.onpointercancel=e=>{if(e.pointerId===dragging?.id)dragging=null};
   fg.onpointerleave=stopHover;
-  star.onclick=()=>{if(t-stamp<.46&&shot)return;stamp=t;shot++;fireworks(w/2,crown)};
+  star.onclick=()=>{if(t-stamp<.92&&shot)return;stamp=t;shot++;show.launch({t,w,h,crown});window.NoelMusic?.chime()};
   const api={
     get spread(){return spread},
     move(dx,dy){vx=max(-6,min(6,vx+dx*85));vy+=dy*15},

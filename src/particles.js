@@ -1,20 +1,23 @@
 // The same projected geometry feeds the GPU and the software renderer.
-function constellation(canvas) {
+function constellation(canvas,onFallback) {
   const tau = Math.PI*2, {sin,cos,pow,sqrt,max,min,abs}=Math;
   let seed=210241225;
   function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
   const gauss=()=>random()+random()+random()-1.5;
-  const colors=[[.27,.65,1],[.53,.87,1],[.78,.94,1],[.42,.48,1],[1,.68,.25],[1,.86,.52],[1,.44,.12],[.21,.91,1],[1,.98,.89]];
+  const colors=[[.27,.65,1],[.53,.87,1],[.78,.94,1],[.42,.48,1],[1,.68,.25],[1,.86,.52],[1,.44,.12],[.21,.91,1],[1,.98,.89],
+    [1,.17,.27],[1,.4,.66],[.65,.38,1],[.05,1,.67],[.16,.4,1],[1,.31,.08],[.99,.66,.88]];
   const cool=()=>[0,0,1,1,1,2,2,2,3,7][random()*10|0];
   const warm=()=>[4,4,4,5,5,6][random()*6|0];
   const dots=[];
   function dot(angle,radius,h,size,brightness,tint,shape=0,kind=0) {
     const p=random(), seed=random()*tau;
     // A spiral nebula with billowing arms and tilted tidal streams.
-    const arm=random()*4|0, radiusG=.025+pow(random(),.71)*.943;
-    const wing=arm*1.570796+4.32*pow(radiusG,.72)+gauss()*(p<.63?.21:1.4);
-    const high=(p<.75?.083:.36)*gauss()*(1.1-radiusG*.62)+.065*sin(wing*2+radiusG*3);
+    const arm=random()*4|0, radiusG=.012+pow(random(),.74)*1.065;
+    const wing=arm*1.570796+6.12*pow(radiusG,.74)+gauss()*(p<.52?.24:p<.8?.69:2.9);
+    const high=(p<.74?.069:.34)*gauss()*(.96-radiusG*.46)+.033*sin(wing*2+radiusG*3);
+    const hue=radiusG<.16?(p<.6?5:8):[7,11,0,10][arm];
     dots.push({x:sin(angle)*radius,z:cos(angle)*radius,h,size,brightness,tint,shape,seed,kind,
+      hue:(p<.43||shape===2)?hue:tint,
       gx:sin(wing)*radiusG,gz:cos(wing)*radiusG,gy:high,
       freq:1.1+random()*2.5,delay:random()*.22});
   }
@@ -109,17 +112,18 @@ function constellation(canvas) {
     }
     ctx.putImageData(img,0,0);return c;
   }
-  const atlas=document.createElement('canvas');atlas.width=96*9;atlas.height=96*5;
+  const atlas=document.createElement('canvas');atlas.width=96*colors.length;atlas.height=96*5;
   const ac=atlas.getContext('2d');
-  for(let j=0;j<5;j++)for(let i=0;i<9;i++)ac.drawImage(sprite(j,i),96*i,96*j);
-  const buffer=new Float32Array((N*2+2000)*6);
-  let gpu=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:true,premultipliedAlpha:true});
-  let program,position;
+  for(let j=0;j<5;j++)for(let i=0;i<colors.length;i++)ac.drawImage(sprite(j,i),96*i,96*j);
+  const buffer=new Float32Array((N*2+46500)*6);
+  let gpu,program,position,ctx;
   function setup(){
     let gl=gpu;
     program=gl.createProgram();
     function compile(type,src){
-      const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);
+      const shader=gl.createShader(type);
+      if(!shader)throw Error('Shader unavailable');
+      gl.shaderSource(shader,src);gl.compileShader(shader);
       if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
       gl.attachShader(program,shader);
     }
@@ -141,10 +145,12 @@ function constellation(canvas) {
       varying float power;
       uniform sampler2D atlas;
       void main() {
-        vec4 color=texture2D(atlas,(addr+gl_PointCoord*0.98+0.01)/vec2(9.,5.));
+        vec4 color=texture2D(atlas,(addr+gl_PointCoord*0.98+0.01)/vec2(${colors.length}.0,5.));
         gl_FragColor=vec4(color.rgb*power,0.);
       }`);
-    gl.linkProgram(program); gl.useProgram(program);
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Shader link failed');
+    gl.useProgram(program);
     position=gl.getUniformLocation(program,'res');
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER,buffer.byteLength,gl.DYNAMIC_DRAW);
@@ -160,27 +166,45 @@ function constellation(canvas) {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.clearColor(0,0,0,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
   }
-  if(gpu) {
-    setup();
-    canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
-    canvas.addEventListener('webglcontextrestored',setup);
+  // A canvas with a lost WebGL context cannot acquire a 2D context.
+  function software(){
+    if(ctx)return;
+    if(gpu){
+      const next=canvas.cloneNode(false);
+      canvas.replaceWith(next);
+      canvas=next;onFallback(next);gpu=null;
+    }
+    ctx=canvas.getContext('2d');
   }
-  const ctx=gpu?null:canvas.getContext('2d');
+  try{
+    gpu=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,preserveDrawingBuffer:true,premultipliedAlpha:true});
+    if(gpu){
+      setup();
+      canvas.addEventListener('webglcontextlost',software,{once:true});
+    }else software();
+  }catch{software()}
   let ptr=0;
   function emit(x,y,s,v,c,type){
+    if(ptr>=buffer.length||s<=0||v<=.004)return;
     buffer[ptr++]=x;buffer[ptr++]=y;buffer[ptr++]=s*widthFactor[type];
     buffer[ptr++]=v;buffer[ptr++]=c;buffer[ptr++]=type;
   }
-  function render({w,h,dpr,top,span,base,t,angle,tilt,f}){
+  function render(state,extra){
+    const {w,h,dpr,top,span,base,t,angle,tilt,f,quiet}=state;
     ptr=0;
     const ca=cos(angle),sa=sin(angle),rise=sin(tilt),mix=f*f*(3-2*f),unit=pow(span/530,.68);
-    const center=w/2,orbit=w*.455,galH=h*.535,spin=angle+.82*(1-mix);
+    const center=w/2,orbit=w*.598,galH=h*.533,spin=angle+1.6*(1-mix)**2;
     const cb=cos(spin),sb=sin(spin),depth=span*(.105+rise);
-    const stride=gpu?1:2;
+    const stride=gpu?(state.low?2:1):(state.low?4:2);
+    const modest=state.low?1.18:1;
+    const pulse=quiet?0:sin(f*Math.PI)**2;
+    const press=quiet?0:.078*max(0,sin(min(1,f/.29)*Math.PI));
+    const crowd=max(0,1-min(1,w/h/1.42));
+    const dip=.248+rise*.67,slant=.155-crowd*.065;
     for(let i=0;i<N;i+=stride){
       const p=dots[i],x=p.x*ca+p.z*sa,z=p.z*ca-p.x*sa;
-      const a=min(1,max(0,(f-p.delay)*1.29)),k=a*a*(3-2*a);
-      let sx=center+x*span*(1+.11*z),sy=top+span*p.h+z*depth;
+      const a=min(1,max(0,(f-.09-p.delay*.88)*1.405)),k=a*a*(3-2*a);
+      let sx=center+x*span*(1+.11*z)*(1-press),sy=top+span*(p.h+(.5-p.h)*press)+z*depth;
       const front=z/(p.h+.146);
       let intensity=p.kind===1?.54+1.49*front:.64+front*1.07;
       intensity=max(p.kind===1?.046:.18,intensity);
@@ -189,22 +213,25 @@ function constellation(canvas) {
       if(p.kind===2){sx+=sin(t*.54+p.seed)*8;sy+=sin(t*.78+p.freq)*15}
       if(k>0){
         const u=p.gx*cb+p.gz*sb,v=p.gz*cb-p.gx*sb;
-        const s=sin(k*3.14159)*.18;
-        sx+=(center+orbit*(u*.98+v*s)-sx)*k;
-        sy+=(galH+h*(v*(.221+rise*.86)+p.gy-u*.088+s*cos(p.seed*2)*.64)-sy)*k;
-        size*=1+k*(v*.37+.21);
-        intensity+=(.68+v*.35-intensity)*k;
-        if(type===2)intensity*=1+k*.7;
-        const crowd=max(0,1-min(1,w/h/1.42));
-        intensity*=1-k*crowd*.72;
-        size*=1-k*crowd*.18;
-        if(type===0&&p.size>1.41&&p.delay<.053&&k>.58)type=1;
+        const lens=(1+pulse*(.53+p.delay*2.6))/(1-.22*v);
+        const dx=u*orbit*lens,dy=h*(v*dip+p.gy-u*slant)*lens;
+        sx+=(center+dx-sx)*k;
+        sy+=(galH+dy-sy)*k;
+        size*=1+k*(v*.37+.32)+pulse*.29;
+        intensity+=(.68+v*.31-intensity)*k;
+        if(type===2)intensity*=1+k*1.05;
+        intensity*=1-k*crowd*.71;
+        if(p.gx*p.gx+p.gz*p.gz<.028)intensity*=1-.34*k;
+        size*=1-k*crowd*.16;
+        if(type===0&&p.size>1.51&&p.delay<.038&&k>.58)type=1;
+        if(sy<h*.215&&abs(sx-center)<w*.27)intensity*=max(.06,min(1,(sy/h-.126)*11));
+        if(sx<-40||sx>w+40||sy<-40||sy>h+40)continue;
       }
       const flicker=sin(t*p.freq+p.seed);
       intensity*=p.brightness*((type===1?.93:.89)+flicker*(type===1?.65:.29));
       if(type===1&&flicker>.84)size*=1+(flicker-.84)*2.3;
       if(type!==2&&size<.69){intensity*=size/.69;size=.69}
-      if(intensity>.01)emit(sx,sy,size,intensity,p.tint,type);
+      if(intensity>.01)emit(sx,sy,size*modest,intensity*modest,k>p.delay*4+.05?p.hue:p.tint,type);
       if(p.h>.66&&mix<.96&&i%3!==1&&type!==2){
         const d=base-sy;
         if(d>0 && d<span*.33){
@@ -214,6 +241,7 @@ function constellation(canvas) {
         }
       }
     }
+    if(extra)extra(state,emit,!!gpu&&!state.low);
     if(gpu){
       const gl=gpu;gl.viewport(0,0,canvas.width,canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -231,5 +259,5 @@ function constellation(canvas) {
     }
   }
   function gaussFixed(i){ return (i%17)/8-1 }
-  return {render,count:N,hardware:!!gpu};
+  return {render,count:N,get hardware(){return !!gpu}};
 }
