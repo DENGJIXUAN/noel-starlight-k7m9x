@@ -138,3 +138,20 @@ body.sparkling #greeting{opacity:.56}
   #album.reviewing>.close{top:4px;height:29px;width:32px}
   #album.reviewing #private{margin-top:4px;line-height:1.3}
 }
+
+/* Animate the print only. Keep the actions at their final touch positions. */
+#photo[open]{animation:none}
+#photo .row,#photo #undoUpload{position:relative;z-index:1}
+#photo>.close{z-index:2}
+#photo .paper{pointer-events:auto}
+#large{--photo-height:50vh;width:min(var(--photo-width),calc(var(--photo-height)*var(--photo-ratio)))}
+@supports(height:1dvh){#large{--photo-height:50dvh}}
+@media(pointer:coarse),(max-width:600px){
+  #large{--photo-height:min(51dvh,calc(92dvh - 220px))}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #large{--photo-height:42dvh}
+}
+@media(prefers-reduced-motion:no-preference){
+  #photo[open] .paper{animation:develop .48s cubic-bezier(.16,.82,.24,1)}
+}

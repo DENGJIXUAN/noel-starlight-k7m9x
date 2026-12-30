@@ -280,7 +280,13 @@
   function showPhoto(p,x=innerWidth/2,y=innerHeight/2){
     current=p;
     $('#undoUpload').hidden=!p.receipt;
-    $('#large').src=p.src;$('#caption').textContent=p.wish;
+    const frame=$('#large');
+    // Reserve the image's final geometry before its first decoded frame.
+    frame.width=p.width;frame.height=p.height;
+    frame.style.setProperty('--photo-width',p.width+'px');
+    frame.style.setProperty('--photo-ratio',String(p.width/p.height));
+    frame.style.aspectRatio=p.width+' / '+p.height;
+    frame.src=p.src;$('#caption').textContent=p.wish;
     $('#another').hidden=photos.length<2;
     card.style.setProperty('--x',x-innerWidth/2+'px');card.style.setProperty('--y',y-innerHeight/2+'px');
     if(!card.open)show('#photo');
