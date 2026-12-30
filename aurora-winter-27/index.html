@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob: https://snowy-noel-k7m9x.floralmallard64.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Aurora，圣诞快乐。送你一棵会下雪的树，陪你等到 2027 年的第一束光。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03132b">
+<title>Merry Christmas, Aurora · 星夜来信</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbc873' d='M20 0l5 14 15 1-12 9 5 15-13-9-13 9 5-15L0 15l15-1z'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/style.css?v=album5">
+<link rel="stylesheet" href="src/aurora.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="tree" viewBox="0 0 40 48"><path d="M20 1l1.3 4 4.2 1.1-4.2 1.2-1.3 4-1.3-4-4.2-1.2L18.7 5Z" fill="currentColor" stroke-width="1"/><path d="M17 13C-1 29 42 17 22 12M11 22C-5 40 50 23 26 20M8 32c-22 20 52-3 23-2M20 37v7m-6 0h12"/><path d="M30 10v6m-3-3h6M5 19v4m-2-2h4" stroke-width="1"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M9 17.5V6L20 3v12M9 9l11-3"/><ellipse cx="5.8" cy="18" rx="3.2" ry="2.5" transform="rotate(-22 5.8 18)"/><ellipse cx="16.8" cy="15.6" rx="3.2" ry="2.5" transform="rotate(-22 16.8 15.6)"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="2.8" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="screen" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="small" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+<symbol id="letter" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.8"/><path d="M3 7l7.6 5.8a2.4 2.4 0 002.8 0L21 7"/></symbol>
+<symbol id="pics" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.7"/><path d="M4 17l4-3 3 2 5-5 5 5"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M7.2 12.9V5.5a1.52 1.52 0 013.04 0v5.3-7.32a1.52 1.52 0 013.04 0v7.32-6.2a1.53 1.53 0 013.06 0v7.3-4.67a1.54 1.54 0 013.08 0V15c0 4.2-2.57 7-6.6 7-3.4 0-4.85-1.66-6.4-3.8L3 13.4c-1.3-2 .97-3.78 2.47-2.16z"/></symbol>
+<symbol id="stars" viewBox="0 0 24 24"><path d="M10 4C9 11 8 12 1.5 13 8 14 9 15 10 22c1-7 2-8 8.5-9C12 12 11 11 10 4Z"/><path d="M18 1l.9 3.1L22 5l-3.1.9L18 9l-.9-3.1L14 5l3.1-.9Z" fill="currentColor" stroke-width=".7"/><path d="M19.5 17v4M17.5 19h4"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="turn" viewBox="0 0 24 24"><path d="M7 8C.5 9 .5 16 12 16c12.5 0 13-9 0-9l3-3M12 7l3 3"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</defs></svg>
+<main id="world">
+  <picture>
+    <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset="assets/portrait.webp">
+    <source media="(max-aspect-ratio: 4/5)" srcset="assets/portrait.png">
+    <source type="image/webp" srcset="assets/night.webp">
+    <img id="landscape" src="assets/night.png" alt="" fetchpriority="high" draggable="false">
+  </picture>
+  <canvas id="behind"></canvas><canvas id="lights"></canvas><canvas id="front" aria-label="可拖动旋转的星光圣诞树"></canvas>
+</main>
+<div id="greeting">
+  <h1 lang="en">Merry Christmas, Aurora</h1>
+  <div class="dedication"><i></i><span id="message">愿你的每个冬天，都有一盏为你留的灯</span><i></i></div>
+</div>
+<header>
+  <div class="brand"><svg class="emblem"><use href="#tree"/></svg>星夜来信</div>
+  <div class="tools">
+    <div class="music">
+      <button id="listen" title="播放音乐" aria-label="播放音乐"><svg><use href="#sound"/></svg></button>
+      <button id="choose" title="音乐设置" aria-label="音乐设置"><svg><use href="#down"/></svg></button>
+    </div>
+    <button id="write" title="写祝福 · 保存贺卡" aria-label="写祝福或保存贺卡"><svg><use href="#letter"/></svg></button>
+    <button id="full" title="全屏" aria-label="全屏"><svg><use href="#screen"/></svg></button>
+  </div>
+</header>
+<button id="letterbox" class="surprise" aria-haspopup="dialog" aria-label="拆开写给 Aurora 的圣诞贺卡">
+  <svg viewBox="0 0 154 118" aria-hidden="true">
+    <defs>
+      <linearGradient id="fold" x2=".28" y2="1"><stop stop-color="#fff9db"/><stop offset="1" stop-color="#efcc99"/></linearGradient>
+      <linearGradient id="letterBack" x2="0" y2="1"><stop stop-color="#be8a59"/><stop offset="1" stop-color="#f2d6a9"/></linearGradient>
+      <radialGradient id="wax"><stop stop-color="#dc5651"/><stop offset=".68" stop-color="#a52232"/><stop offset=".85" stop-color="#e05244"/><stop offset="1" stop-color="#831127"/></radialGradient>
+      <path id="spark" d="M0-8 Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8Z" fill="#fff4c3"/>
+    </defs>
+    <g transform="rotate(-9 77 60)" stroke-width="1.1" stroke="#c18e52" stroke-linejoin="round">
+      <rect x="20" y="25" width="114" height="76" rx="4" fill="url(#letterBack)"/>
+      <path fill="url(#fold)" d="M20 27L77 73 134 27V97Q134 101 130 101H24Q20 101 20 97Z"/>
+      <path fill="url(#fold)" d="M20 99L72 57Q77 52 82 57L134 99Q133 101 130 101H24Q20 101 20 99Z"/>
+      <path fill="url(#fold)" d="M20 27Q20 25 24 25H130Q134 25 134 27L82 69Q77 73 72 69Z"/>
+      <path stroke="#dbaf77" d="M26 29L77 68L128 29Z"/>
+      <circle cx="77" cy="66" r="15" fill="url(#wax)" stroke="#9e252b"/>
+      <circle cx="77" cy="66" r="11.5" stroke="#f48e62"/>
+      <text x="75" y="72" fill="#ffe2a1" font-size="19" font-family="Winter,serif" stroke="none" text-anchor="middle">A</text>
+    </g>
+    <use href="#spark" transform="translate(18 22)"/><use href="#spark" transform="translate(141 70) scale(.8)"/><use href="#spark" transform="translate(46 14) scale(.54)"/>
+  </svg>
+  <span>拆开圣诞来信</span>
+</button>
+<button id="midnight" class="surprise" aria-label="点亮 2027 新年烟花">
+  <svg viewBox="0 0 156 100" aria-hidden="true">
+    <path d="M13 82a65 65 0 0 1 130 0" stroke="#ffe5b6" stroke-width=".9" opacity=".66"/>
+    <path d="M19 82a59 59 0 0 1 118 0" stroke="#ffe8bd" stroke-width="3" stroke-dasharray=".7 7" opacity=".86"/>
+    <path d="M25 90Q78 99 131 90M10 64L16 66M140 66L146 64" stroke-width=".8"/>
+    <use href="#spark" transform="translate(78 16) scale(1.6)"/><use href="#spark" transform="translate(24 44) scale(.6)"/><use href="#spark" transform="translate(132 44) scale(.6)"/>
+    <text x="78" y="69" text-anchor="middle" font-family="Georgia,serif" font-size="32" font-style="italic" fill="currentColor" stroke="none">2027</text>
+    <path d="M59 80H72L78 77L84 80H97M72 80L78 83 84 80" stroke-width=".85"/>
+  </svg>
+  <span id="clockText">一起等新年</span>
+</button>
+<button id="crown" aria-label="点亮烟花" title="点亮烟花"></button>
+<div class="hint"><svg><use href="#turn"/></svg><span>拖动旋转</span><b>·</b><span id="tip">点树顶看烟花</span></div>
+<nav aria-label="圣诞树互动">
+<button id="gallery"><svg><use href="#pics"/></svg>创建圣诞相册<span id="num"></span></button>
+<button id="scatter" class="gold"><svg><use href="#stars"/></svg><span>化作星河</span></button>
+<button id="camera"><svg><use href="#hand"/></svg><span>手势互动</span></button>
+</nav>
+<aside id="monitor" hidden><video muted playsinline autoplay></video><button class="close" id="stopCam" aria-label="关闭摄像头"><svg><use href="#exit"/></svg></button><p id="tracking"></p><small>张掌散开 · 握拳聚拢<br>剪刀手抽照片</small></aside>
+<dialog id="letters" aria-labelledby="cardTitle">
+  <div class="stock">
+    <div class="miniature" aria-hidden="true">
+      <div class="postmark"><span>NOËL</span><b>✦</b><span>2026</span></div>
+      <span id="inscription" lang="en">Dear Aurora</span>
+    </div>
+    <div class="inside">
+      <h2 id="cardTitle"></h2>
+      <p id="cardText"></p>
+      <div class="signature" lang="en">Merry Christmas</div>
+      <div class="leafbar">
+       <button id="backLeaf" aria-label="上一张贺卡"><svg><use href="#down"/></svg></button>
+       <span id="leafNo"></span>
+       <button id="nextLeaf" aria-label="下一张贺卡"><svg><use href="#down"/></svg></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="album" data-consent="3" aria-labelledby="albumTitle" aria-describedby="private">
+  <div class="album-heading">
+    <h2 id="albumTitle" tabindex="-1" autofocus>创建圣诞相册</h2>
+  </div>
+  <small id="deliveryStatus" role="status" aria-live="polite"></small>
+  <div id="grid"></div>
+  <div class="album-empty">
+    <svg viewBox="0 0 72 52" aria-hidden="true">
+      <g transform="rotate(-12 31 27)" stroke="#aec5df">
+        <rect x="13" y="8" width="32" height="37" rx="3"/>
+        <path d="M17 12h24v24H17z"/>
+      </g>
+      <g transform="rotate(9 41 28)" stroke="#ffdf9c" fill="#112843">
+        <rect x="26" y="10" width="32" height="37" rx="3"/>
+        <path d="M30 14h24v24H30zM30 32l6-6 5 4 6-7 7 8"/>
+        <circle cx="37" cy="20" r="2"/>
+      </g>
+      <path d="M57 1q0 6-6 6 6 0 6 6 0-6 6-6-6 0-6-6ZM66 13v6m-3-3h6M6 29v6m-3-3h6" stroke="#ffdf9c"/>
+    </svg>
+    <span>把喜欢的照片挂到树上吧</span>
+  </div>
+  <div id="pendingGrid" aria-label="本次选择" hidden></div>
+  <div class="row">
+    <button id="clear" hidden title="仅清空当前浏览器里的照片，不会撤回已上传的照片">清空照片</button><button id="random" hidden>随机抽一张</button>
+    <button id="undoClear" hidden>撤销清空</button>
+    <button id="import" class="gold" aria-describedby="private">＋ 选择照片</button>
+  </div>
+  <p id="private">照片将存入网站后台，仅创建者可查看，不会外传</p>
+</dialog>
+<dialog id="tunes">
+  <h2>雪夜音乐</h2><p id="track"></p>
+  <div class="row"><button id="default">换回八音盒</button><button id="upload" class="gold">选择本地音乐</button></div>
+</dialog>
+<dialog id="wish">
+  <h2>写给你的圣诞祝福</h2><p>这句话会出现在圣诞树上方</p>
+  <input id="greetingInput" aria-label="贺卡祝福" maxlength="22" enterkeyhint="done" autocomplete="off">
+  <div class="row"><button id="download"><svg><use href="#save"/></svg>保存贺卡</button><button id="apply" class="gold">换上祝福</button></div>
+</dialog>
+<dialog id="postcard" aria-labelledby="postTitle">
+  <h2 id="postTitle">我的圣诞贺卡</h2>
+  <img id="postImage" alt="圣诞贺卡，可长按保存">
+  <p>长按图片保存，或点下方按钮。</p>
+  <div class="row"><button id="shareCard" hidden>分享图片</button><button id="saveCard" class="gold">下载图片</button></div>
+</dialog>
+<dialog id="handInfo">
+  <h2>用手势玩圣诞树</h2>
+  <p>张开手掌，圣诞树就会散开。左右挥手可以转动星河，握拳可以让星光重新聚拢。</p>
+  <p>挂上照片后，在星河里比个剪刀手，就能随机抽一张。握拳可以收起照片。</p>
+  <small id="privacyNote">只在本机识别手势，不录音，不上传画面。</small>
+  <p id="handLoading" role="status"></p>
+  <div class="row"><button data-close>暂不开启</button><button id="enable" class="gold">开启摄像头</button></div>
+</dialog>
+<dialog id="photo">
+  <div class="paper"><img alt="选中的照片" id="large" draggable="false"><div id="caption"></div><span>✦</span></div>
+  <div class="row"><button id="edit">改写祝福</button><button id="another">下一张</button></div>
+  <button id="undoUpload" hidden>撤回照片</button>
+</dialog>
+<dialog id="editDialog"><h2>给这张照片写句话</h2><textarea maxlength="70" rows="3" id="photoText" aria-label="照片祝福"></textarea><div class="row"><button data-close>取消</button><button id="update" class="gold">保存</button></div></dialog>
+<input type="file" hidden id="images" accept="image/*,.heic,.heif" multiple>
+<input type="file" hidden id="audio" accept="audio/*">
+<output role="status" id="toast"></output>
+<script src="src/particles.js?v=solstice4"></script>
+<script src="src/parcels.js?v=solstice1"></script>
+<script src="src/show.js?v=solstice3"></script>
+<script src="src/keepsakes.js"></script>
+<script src="src/sky-writing.js"></script>
+<script src="src/ribbons.js"></script>
+<script src="src/scene.js?v=aurora1"></script>
+<script src="src/album.js?v=album3"></script>
+<script src="src/music.js"></script>
+<script src="src/gesture.js?v=hand5"></script>
+<script src="src/delivery.js"></script>
+<script src="src/app.js?v=album6"></script>
+<script src="src/letters.js"></script>
+</body></html>

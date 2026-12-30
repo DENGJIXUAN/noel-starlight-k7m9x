@@ -1,0 +1,26 @@
+Google LiteRT.js and MediaPipe runtime assets for local CPU hand tracking
+Copyright 2025 Google LLC and The MediaPipe Authors
+Apache License, Version 2.0 (included in LICENSE.txt)
+
+@litertjs/core 2.5.2
+https://registry.npmjs.org/@litertjs/core/-/core-2.5.2.tgz
+dist/index.js renamed litert.js; changed its wasm-utils import to a local
+relative URL and disabled default WebGPU device creation by explicitly
+passing webGpuDevice: null. The WASM asset locator now resolves URLs relative
+to the loader script for blob workers. The following runtime files are unmodified:
+wasm/litert_wasm_compat_internal.js and wasm/litert_wasm_compat_internal.wasm.
+
+@litertjs/wasm-utils 2.0.0
+https://registry.npmjs.org/@litertjs/wasm-utils/-/wasm-utils-2.0.0.tgz
+dist/index.js copied as wasm-utils.js.
+
+The two unmodified TFLite FlatBuffers in this directory are extracted
+from the hand_landmarker.task archive in Google MediaPipe Gesture Recognizer
+float16 version 1. Their .task extensions are chosen for static hosting.
+These two files are raw TFLite models, not outer ZIP containers:
+  hand_detector.tflite --> hand_detector.task
+  hand_landmarks_detector.tflite --> hand_landmarks_detector.task
+https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task
+https://github.com/google-ai-edge/mediapipe/tree/master/mediapipe/tasks/cc/vision/hand_detector
+https://github.com/google-ai-edge/mediapipe/tree/master/mediapipe/tasks/cc/vision/hand_landmarker
+

@@ -1,0 +1,108 @@
+/* The two invitations float beside the tree. */
+#greeting{top:max(3.5dvh,env(safe-area-inset-top))}
+h1{font-size:min(8.5dvh,5.45vw);line-height:1.21}
+.dedication{margin-top:.32dvh;font-size:clamp(13px,1.75dvh,20px)}
+.dedication span{letter-spacing:.23em;text-indent:.23em}
+.surprise{position:fixed;display:flex;flex-direction:column;align-items:center;gap:3px;width:clamp(115px,17vw,210px);border-radius:24px;color:#ffebc2;text-shadow:0 2px 7px #021124,0 0 18px #28436e;transition:opacity .9s,filter .42s;touch-action:manipulation}
+#midnight{left:18%;top:43%;transform:translate(-50%,-50%)}
+#letterbox{right:18%;top:43%;transform:translate(50%,-50%)}
+.surprise svg{width:clamp(88px,10.9vw,155px);height:auto;display:block;filter:drop-shadow(0 3px 12px #0015348a) drop-shadow(0 1px 8px #ffe9ac30);transition:scale .4s}
+#letterbox svg{width:clamp(84px,10.1vw,145px);animation:float-letter 5.8s ease-in-out infinite;transform-origin:55% 64%}
+#letterbox span{font:normal clamp(14px,1.85dvh,19px) var(--song);letter-spacing:.16em;text-indent:.16em;line-height:1.7}
+#clockText{font:normal clamp(14px,1.78dvh,18px)/1.7 Georgia,"Songti SC",serif;font-variant-numeric:tabular-nums;letter-spacing:.13em}
+.surprise:hover{filter:brightness(1.15) drop-shadow(0 0 12px #ffd77c66)}
+.surprise:active svg{scale:.94}
+@keyframes float-letter{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5%) rotate(4deg)}}
+body:is(.galaxy,.sparkling) .surprise{opacity:0;visibility:hidden;pointer-events:none}
+body.sparkling #greeting{opacity:.56}
+#greeting{transition:opacity .55s}
+#letters{width:min(440px,90vw);padding:0;max-height:min(90dvh,755px);border-radius:17px;background:#fff6e3;box-shadow:0 28px 100px #0009,0 0 44px #f2cb7333;border:1px solid #ffe3ab;color:#1a3b49;color-scheme:light;scrollbar-width:thin;touch-action:pan-y}
+#letters::backdrop{background:#010a1baf;backdrop-filter:blur(3px)}
+#letters[open]{animation:unfold .62s cubic-bezier(.2,.77,.23,1) both}
+@keyframes unfold{from{opacity:0;transform:perspective(850px) translateY(60px) rotateX(32deg) scale(.72)}to{opacity:1;transform:none}}
+.stock{overflow:hidden;position:relative;background:radial-gradient(ellipse at 8% 10%,#fffef6,transparent 84%),linear-gradient(35deg,#efe2bf,#fff9e9 46%,#f1dfbe);isolation:isolate}
+.stock:after{position:absolute;content:"";inset:10px;z-index:1;border:1px solid #c59a5880;pointer-events:none;border-radius:10px}
+.miniature{position:relative;height:clamp(110px,25dvh,208px);display:grid;place-items:center;background:linear-gradient(#000f27a1,#00193a33 72%,#09223c30),url(../assets/night.webp) var(--scene) 60%/auto 133%;overflow:hidden;color:#ffefcb}
+.miniature:after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:20px;background:linear-gradient(110deg,#fbf5e4,#fcf4e1);clip-path:polygon(0 55%,3% 60%,6% 42%,10% 48%,13% 28%,16% 45%,20% 39%,23% 28%,27% 45%,33% 49%,36% 34%,41% 42%,45% 26%,53% 50%,60% 40%,67% 58%,73% 43%,78% 47%,86% 28%,92% 48%,96% 23%,100% 43%,100% 100%,0 100%)}
+#inscription{font:normal clamp(38px,6.8dvh,59px)/1.3 Winter,cursive;margin-top:5%;text-shadow:0 1px 11px #01122a,0 0 18px #ffd7799c}
+.postmark{position:absolute;top:19px;left:20px;transform:rotate(-16deg);border:1px solid;border-radius:100%;width:50px;height:50px;outline:1px solid #ffedbca6;outline-offset:2px;display:grid;place-content:center;text-align:center;font:10px/1.12 Georgia,serif;letter-spacing:.13em;opacity:.82}
+.postmark b{font-size:13px}
+.inside{padding:clamp(20px,3.6dvh,39px) clamp(28px,5.4vw,46px) 22px}
+#cardTitle{font:600 clamp(19px,2.85dvh,24px)/1.55 var(--song);color:#15384a;letter-spacing:.05em;margin:0}
+#cardText{font:normal clamp(16px,2.27dvh,18px)/2 var(--song);color:#35414a;margin:14px 0 8px;text-align:justify;letter-spacing:.045em;min-height:8em}
+.signature{font:min(7vw,3.45dvh,30px)/1.3 Winter,cursive;color:#956535;text-align:right;margin:12px 0 15px;white-space:nowrap}
+.leafbar{margin:5px -4px 0;position:relative;display:flex;justify-content:space-between;align-items:center;color:#845831;font:13px Georgia,serif;letter-spacing:.21em}
+.leafbar:before{content:"";position:absolute;border-top:1px solid #bc975666;left:52px;right:52px;top:-6px}
+.leafbar button{width:42px;height:42px;border:1px solid #af895080;border-radius:50%;color:#735333}
+.leafbar button:hover{background:#d6b66b35}
+#backLeaf svg{transform:rotate(90deg)}
+#nextLeaf svg{transform:rotate(-90deg)}
+#letters>.close{right:13px;top:13px;z-index:2}
+@media(max-aspect-ratio:1/1){
+  #greeting{top:max(10.3dvh,calc(env(safe-area-inset-top) + 60px),65px);width:100%}
+  h1{font-size:min(8.85vw,6.6dvh)}
+  .dedication{font-size:clamp(12px,3.3vw,16px);margin-top:.75dvh;width:max-content;max-width:none;left:50%;position:relative;translate:-50% 0;gap:9px}
+  .dedication span{letter-spacing:.1em;text-indent:.1em}
+  .dedication i{width:1.8em}
+  #midnight,#letterbox{top:35%}
+  #midnight{left:16%}
+  #letterbox{right:16%}
+  .surprise{width:30vw;gap:0;white-space:nowrap}
+  .surprise svg,#letterbox svg{width:min(20vw,11dvh,120px)}
+  #letterbox span{font-size:clamp(12px,3.1vw,16px);letter-spacing:.08em}
+  #clockText{font-size:clamp(12px,3.3vw,16px);letter-spacing:.025em}
+}
+@media(max-height:690px) and (orientation:portrait){
+  #midnight,#letterbox{top:38.5%}
+  #greeting{top:max(63px,calc(env(safe-area-inset-top) + 52px))}
+  #cardText{font-size:16px;line-height:1.79;min-height:0;margin:10px 0}
+  .inside{padding:15px 26px}
+  .signature{font-size:min(6.6vw,22px);margin:8px 0}
+  .miniature{height:112px}
+  .postmark{transform:rotate(-16deg) scale(.67);top:9px;left:9px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #greeting{top:2dvh}
+  h1{font-size:min(8dvh,4.28vw)}
+  .dedication{font-size:11px}
+  .dedication span{letter-spacing:.12em}
+  #letters{width:min(94vw,720px);max-height:95dvh}
+  .stock{display:grid;grid-template-columns:35% 65%}
+  .miniature{height:100%;background-size:auto 104%}
+  .miniature:after{display:none}
+  .inside{padding:24px 30px 16px 24px}
+  #cardText{font-size:15px;min-height:0;line-height:1.7;margin:9px 0}
+  #cardTitle{font-size:18px;padding-right:28px}
+  #letters>.close{background:#243c50;top:11px;right:12px;width:32px;height:32px}
+  .signature{margin:6px 0 12px;font-size:22px}
+  #inscription{font-size:clamp(28px,5.1vw,38px)}
+  #midnight{left:16%}#letterbox{right:16%}
+  .surprise svg,#letterbox svg{width:min(13vw,22dvh)}
+  #letterbox span,#clockText{font-size:12px;letter-spacing:.04em}
+}
+@media(max-width:780px) and (orientation:landscape){
+  .brand{font-size:0}
+  .brand svg{width:26px;height:32px}
+  header{left:13px;right:12px}
+  .tools{gap:4px}
+  .tools>*,#choose,#listen{min-width:32px}
+  #greeting{width:95%}
+  h1{font-size:min(7.5dvh,4vw)}
+  .dedication{letter-spacing:0;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  #letterbox svg,#letters[open]{animation:none}
+}
+
+@media(min-width:781px) and (max-width:920px) and (orientation:landscape){
+  .tools{gap:6px}
+  .tools>*{min-width:38px;height:38px}
+  .brand{font-size:16px;gap:5px}
+  h1{font-size:min(7.75dvh,5vw)}
+  header{left:18px;right:18px}
+}
+@media(max-width:375px) and (orientation:portrait){
+  #letters .signature{font-size:6.35vw}
+  #inscription{font-size:11vw}
+}
+@media(max-height:360px) and (orientation:landscape){.signature{font-size:20px}}
