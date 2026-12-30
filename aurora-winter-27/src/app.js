@@ -110,6 +110,7 @@
       return;
     }
     const active=preparing||saving||selected.length>0;
+    gallery.classList.toggle('reviewing',Boolean(active));
     $('#grid').hidden=active;
     clear.hidden=$('#random').hidden=active||!photos.length;
     clear.disabled=$('#random').disabled=editingAlbum;
@@ -129,6 +130,17 @@
     review.replaceChildren();status.textContent='';
     albumControls();
   }
+  // Keep the confirmation and the disclosure together, even after a failed batch changes the height.
+  function fitReview(){
+    if(!gallery.open||!selected.length||saving)return;
+    requestAnimationFrame(()=>{
+      if(!gallery.open||!selected.length||saving)return;
+      const bottom=Math.min(innerHeight,gallery.getBoundingClientRect().bottom);
+      const delta=notice.getBoundingClientRect().bottom-bottom;
+      if(delta>0)gallery.scrollTop+=Math.ceil(delta)+6;
+    });
+  }
+  window.addEventListener('resize',fitReview);
   function renderReview(){
     review.replaceChildren();
     for(const [i,photo] of selected.entries()){
@@ -139,11 +151,14 @@
       remove.onclick=()=>{
         if(saving)return;
         selected=selected.filter(item=>item!==photo);
-        if(selected.length)renderReview();else discard();
+        if(selected.length){
+          status.textContent=status.textContent.replace(/\d+ 张未确认上传成功/,selected.length+' 张未确认上传成功');
+          renderReview();
+        }else discard();
       };
       box.append(image,remove);review.append(box);
     }
-    albumControls();
+    albumControls();fitReview();
   }
   $('#gallery').onclick=()=>{displayList();albumControls();show('#album')};
   function cancelSelection(){
@@ -213,7 +228,7 @@
     if(localOnlyThisVisit)parts.push(localOnlyThisVisit+' 张仅本次可在本机查看和撤回');
     else if(!missing)parts.push('已挂上 '+received+' 张照片');
     const summary=parts.join('。');
-    status.textContent=summary;
+    status.textContent=summary;fitReview();
     if(!gallery.open)say(summary);
     if(received)NoelMusic.chime();
   }
@@ -339,17 +354,19 @@
   function stop(){
     audioRequest++;NoelMusic.pause();tune.pause();bellRecording.pause();playback(false);
   }
+  function playError(){say(musicFile?'播放失败，请换一首音乐试试':'播放失败，请用支持音频的浏览器打开')}
   function mediaError(e){
-    if(playing&&e.currentTarget.getAttribute('src')){stop();say('播放失败，请换一首音乐试试')}
+    if(playing&&e.currentTarget.getAttribute('src')){stop();playError()}
   }
   tune.addEventListener('error',mediaError);
   bellRecording.addEventListener('error',mediaError);
-  async function playBox(){
+  async function playBox(request){
     const Engine=window.AudioContext||window.webkitAudioContext;
     if(Engine&&Engine.prototype.createStereoPanner&&Engine.prototype.createConvolver){
       try{return await NoelMusic.play()}catch{NoelMusic.pause()}
     }
     // Same music-box performance for browsers without a Web Audio engine.
+    if(request!==audioRequest)return;
     if(!bellRecording.src)bellRecording.src='assets/music-box.mp3';
     await bellRecording.play();
   }
@@ -370,9 +387,9 @@
     if(playing)return stop();
     const request=++audioRequest;
     try{
-      if(musicFile)await tune.play();else await playBox();
+      if(musicFile)await tune.play();else await playBox(request);
       if(request===audioRequest)playback(true);
-    }catch{if(request===audioRequest){stop();say('播放失败，请换一首音乐试试')}}
+    }catch{if(request===audioRequest){stop();playError()}}
   };
   $('#choose').onclick=()=>show('#tunes');
   $('#upload').onclick=()=>$('#audio').click();

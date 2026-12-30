@@ -84,7 +84,7 @@ const scene=(()=>{
   function environment(){
     const c=back;
     beginLayer(c);
-    AuroraLights.paint(c,w,h,t,reduce,f);
+    window.AuroraLights?.paint(c,w,h,t,reduce,f);
     c.globalCompositeOperation='lighter';
     glow(c,w*.5,top+span*.645,span*(.63+f*.6),span*.75,'21,101,243',.28);
     glow(c,w*.5,base-.01*span,span*.95,span*.166,'41,137,255',.56*(1-f));
@@ -286,10 +286,10 @@ const scene=(()=>{
     beginLayer(ctx);
     tree.render({w,h,dpr:lightRatio,top,span,base,t,angle,tilt,f,spread,quiet:reduce,low:usingHands||slowFrames>=16},show.render);
     if(f<1){trimmings();topper()}
-    AuroraGifts.draw(ctx,{w,h,t,top,span,base,angle,tilt,f,reduce,touch});
+    window.AuroraGifts?.draw(ctx,{w,h,t,top,span,base,angle,tilt,f,reduce,touch});
     if(trail.length)effects();
     drawCards();
-    AuroraSky.draw(ctx,{w,h,t,top,span,crown,f,reduce,low:usingHands||slowFrames>=16});
+    window.AuroraSky?.draw(ctx,{w,h,t,top,span,crown,f,reduce,low:usingHands||slowFrames>=16});
     drawCost=performance.now()-started;
   }
   function hit(x,y){
@@ -310,13 +310,13 @@ const scene=(()=>{
     tapAction=null;
     fg.setPointerCapture(e.pointerId);
     dragging={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,len:0,id:e.pointerId,
-      threshold:e.pointerType==='touch'?10:5,charm:AuroraGifts.hit(e.clientX,e.clientY),photo:hit(e.clientX,e.clientY)};
+      threshold:e.pointerType==='touch'?10:5,charm:(window.AuroraGifts?.hit(e.clientX,e.clientY)??-1),photo:hit(e.clientX,e.clientY)};
     vx=vy=0;
   };
   fg.onpointermove=e=>{
     if(!reduce&&trail.length<76)trail.push({x:e.clientX,y:e.clientY,start:t,v:random()*24-12,r:random()*3.6+1.1,tint:random()>.5?'#ffc579':'#d5fcff'});
     if(!dragging){
-      hover=hit(e.clientX,e.clientY)?.item||null;fg.style.cursor=hover||AuroraGifts.hit(e.clientX,e.clientY)>=0?'pointer':'';return
+      hover=hit(e.clientX,e.clientY)?.item||null;fg.style.cursor=hover||(window.AuroraGifts?.hit(e.clientX,e.clientY)??-1)>=0?'pointer':'';return
     }
     if(e.pointerId!==dragging.id)return;
     const dx=e.clientX-dragging.x,dy=e.clientY-dragging.y;
@@ -344,12 +344,22 @@ const scene=(()=>{
   };
   fg.onlostpointercapture=fg.onpointercancel=e=>{if(e.pointerId===dragging?.id)dragging=null};
   fg.onpointerleave=stopHover;
+  let deferredFocus=null;
   function celebrate(mode,force=false){
     if(!force&&t-stamp<.92&&shot)return;
-    stamp=t;shot++;show.launch({t,w,h,crown});AuroraSky.start(mode);window.NoelMusic?.chime();
+    stamp=t;shot++;show.launch({t,w,h,crown});window.AuroraSky?.start(mode);window.NoelMusic?.chime();
+    if(document.activeElement?.classList.contains('surprise')){
+      deferredFocus=document.activeElement;
+    }
     document.body.classList.add('sparkling');
     clearTimeout(celebrate.timer);
-    celebrate.timer=setTimeout(()=>document.body.classList.remove('sparkling'),6400);
+    celebrate.timer=setTimeout(()=>{
+      document.body.classList.remove('sparkling');
+      if(deferredFocus&&document.activeElement===document.body&&!spread&&!document.querySelector('dialog[open]')){
+        deferredFocus.focus({preventScroll:true});
+      }
+      deferredFocus=null;
+    },6550);
   }
   star.onclick=()=>celebrate('name');
   const api={

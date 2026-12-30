@@ -16,6 +16,7 @@
         mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'
       });
       if(!response.ok){
+        if(!body)throw failed('收件服务暂时不可用，照片还没发出。请稍后再试',true);
         if([400,413,415].includes(response.status))throw failed('照片格式或大小不符合要求');
         if(response.status===429)throw failed('相册已满',true);
         throw failed('暂时无法上传',true);
@@ -23,7 +24,7 @@
       return await response.json();
     }catch(error){
       if(typeof error.pause==='boolean')throw error;
-      throw failed(body?'没有收到回执，重试可能重复':'请检查网络后重试',true);
+      throw failed(body?'没有收到回执，重试可能重复':'连接失败，照片还没发出。请检查网络，或用系统浏览器打开网页重试',true);
     }finally{clearTimeout(timeout)}
   }
   window.NoelDelivery=Object.freeze({

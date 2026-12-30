@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbc873' d='M20 0l5 14 15 1-12 9 5 15-13-9-13 9 5-15L0 15l15-1z'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="src/style.css?v=album5">
-<link rel="stylesheet" href="src/aurora.css">
+<link rel="stylesheet" href="src/aurora.css?v=solstice31">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -39,6 +39,7 @@
   </picture>
   <canvas id="behind"></canvas><canvas id="lights"></canvas><canvas id="front" aria-label="可拖动旋转的星光圣诞树"></canvas>
 </main>
+<div id="lastTen" aria-hidden="true" hidden><span></span></div>
 <div id="greeting">
   <h1 lang="en">Merry Christmas, Aurora</h1>
   <div class="dedication"><i></i><span id="message">愿你的每个冬天，都有一盏为你留的灯</span><i></i></div>
@@ -98,11 +99,12 @@
 <dialog id="letters" aria-labelledby="cardTitle">
   <div class="stock">
     <div class="miniature" aria-hidden="true">
+      <canvas id="letterSky"></canvas>
       <div class="postmark"><span>NOËL</span><b>✦</b><span>2026</span></div>
       <span id="inscription" lang="en">Dear Aurora</span>
     </div>
     <div class="inside">
-      <h2 id="cardTitle"></h2>
+      <h2 id="cardTitle" tabindex="-1" autofocus></h2>
       <p id="cardText"></p>
       <div class="signature" lang="en">Merry Christmas</div>
       <div class="leafbar">
@@ -180,11 +182,12 @@
 <script src="src/keepsakes.js"></script>
 <script src="src/sky-writing.js"></script>
 <script src="src/ribbons.js"></script>
-<script src="src/scene.js?v=aurora1"></script>
+<script src="src/scene.js?v=solstice31"></script>
 <script src="src/album.js?v=album3"></script>
 <script src="src/music.js"></script>
 <script src="src/gesture.js?v=hand5"></script>
-<script src="src/delivery.js"></script>
-<script src="src/app.js?v=album6"></script>
-<script src="src/letters.js"></script>
+<script src="src/delivery.js?v=solstice31"></script>
+<script src="src/app.js?v=solstice31"></script>
+<script src="src/stationery.js?v=solstice31"></script>
+<script src="src/letters.js?v=solstice31"></script>
 </body></html>
