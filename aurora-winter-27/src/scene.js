@@ -10,7 +10,7 @@ const scene=(()=>{
   let w,h,dpr,top,span,base,crown,R,angle=.5,speed=0,tilt=0,t=0,f=0,spread=false;
   let dragging=null,hover=null,footprints=[],album=[],still=false,vx=0,vy=0;
   const show=winterShow(back,ctx,glow,flare,reduce,touch);
-  let clock=0,opening=false,mode=null,stopAt=0,normal=null,pull=0;
+  let clock=0,opening=false,mode=null,stopAt=0,yearPending=false;
   let lastTime=0,trail=[],slowFrames=0,lastRatio=0,lightRatio=1,drawCost=0,usingHands=false;
   const preview=$('#monitor');
   function sizeLights(){
@@ -42,22 +42,12 @@ const scene=(()=>{
     top=crown+min(.04*h,.064*span);
     base=top+span*1.028;
     R=min(span*.059,h*.034);
-    normal={top,span,crown,R};
     sizeLights();
     for(const canvas of [bg,fg]){
       if(canvas.width!==Math.round(w*dpr))canvas.width=Math.round(w*dpr);
       if(canvas.height!==Math.round(h*dpr))canvas.height=Math.round(h*dpr);
     }
-    frameTree(pull);
     fitMessage();
-  }
-  function frameTree(k){
-    pull=k;
-    // Ease the view back, keeping the foot fixed at the lake's surface.
-    const high=min(h*(w<h?.482:.522),base-100);
-    const zoom=1-k*(1-min(1,(base-high)/(base-normal.crown)));
-    span=normal.span*zoom;top=base-(base-normal.top)*zoom;
-    crown=base-(base-normal.crown)*zoom;R=normal.R*zoom;
     Object.assign(star.style,{left:w/2+'px',top:crown+'px',width:max(48,2.5*R)+'px',height:max(48,2.5*R)+'px'});
   }
   function fitMessage(){
@@ -269,7 +259,7 @@ const scene=(()=>{
   }
   function frame(now){
     requestAnimationFrame(frame);
-    const elapsed=min(.135,max(0,(now-lastTime)*.001));
+    const elapsed=min(.18,max(0,(now-lastTime)*.001));
     const dt=min(.065,elapsed);
     if(now-lastTime<(still?60:usingHands?32:touch&&slowFrames>=16&&!dragging?29:12))return;
     lastTime=now;
@@ -288,10 +278,13 @@ const scene=(()=>{
     const started=performance.now();
     t+=dt*(reduce?.45:1);
     if(opening&&!still){
-      clock+=elapsed;
-      const k=window.AuroraSky?.projection(clock)||0;
-      if(k!==pull)frameTree(k);
-      if(!window.AuroraSky?.playing&&clock>=stopAt)endShow();
+      if(!armed&&window.AuroraSky){
+        stopAt=window.AuroraSky.start(mode,stopAt,reduce);
+        armed=true;
+      }
+      if(armed||clock<stopAt)clock+=elapsed;
+      else skyWait+=elapsed;
+      if(clock>=stopAt&&(armed||!loadingSky||skyWait>=4))endShow();
     }
     const target=spread?1:0;
     const rate=spread?.588:.69;
@@ -307,7 +300,7 @@ const scene=(()=>{
     window.AuroraGifts?.draw(ctx,{w,h,t,top,span,base,angle,tilt,f,reduce,touch});
     if(trail.length)effects();
     drawCards();
-    if(opening)window.AuroraSky?.draw(ctx,{w,h,base,clock,low:usingHands||slowFrames>=16});
+    if(opening&&armed)window.AuroraSky.draw(ctx,{w,h,base,crown,clock,low:usingHands||slowFrames>=16});
     drawCost=performance.now()-started;
   }
   function hit(x,y){
@@ -362,18 +355,38 @@ const scene=(()=>{
   };
   fg.onlostpointercapture=fg.onpointercancel=e=>{if(e.pointerId===dragging?.id)dragging=null};
   fg.onpointerleave=stopHover;
+  // Recover a single interrupted static asset without replaying the early fireworks.
+  let loadingSky=false, armed=false, skyWait=0;
+  function prepareSky(){
+    if(window.AuroraSky||loadingSky)return;
+    const entry=document.querySelector('script[src^="src/sky-writing.js"]');
+    if(!entry)return;
+    const retry=document.createElement('script');
+    const url=new URL(entry.src);
+    url.searchParams.set('retry','1');
+    loadingSky=true;retry.src=url.href;
+    retry.onload=retry.onerror=()=>{loadingSky=false;retry.remove()};
+    document.head.appendChild(retry);
+  }
+  prepareSky();
   function endShow(){
     show.clear();window.AuroraSky?.cancel();
-    if(pull)frameTree(0);
     opening=false;mode=null;
     document.body.classList.remove('sparkling');
+    if(yearPending){yearPending=false;celebrate('year')}
   }
-  function celebrate(type,force=false){
-    if(opening&&!force&&(clock<.92||pull>0))return;
-    if(opening)endShow();
+  function celebrate(type){
+    // A second tap never rewinds the current launch. At midnight finish the
+    // current signature first, then give the New Year its own turn.
+    if(opening){
+      if(type==='year'&&mode==='name')yearPending=true;
+      return;
+    }
     mode=type;opening=true;clock=0;
-    stopAt=show.launch({t:clock,w,h,crown});
-    window.AuroraSky?.start(mode,stopAt,reduce);
+    const ordinaryEnd=show.launch({t:0,w,h,crown});
+    stopAt=ordinaryEnd;
+    armed=false;skyWait=0;
+    prepareSky();
     window.NoelMusic?.chime();
     document.body.classList.add('sparkling');
   }
@@ -382,7 +395,7 @@ const scene=(()=>{
     celebrate,
     get spread(){return spread},
     move(dx,dy){vx=max(-6,min(6,vx+dx*85));vy+=dy*15},
-    toggle(on){if(on&&opening&&mode==='name')endShow();spread=on;document.body.classList.toggle('galaxy',on);star.hidden=on;stopHover()},
+    toggle(on){spread=on;document.body.classList.toggle('galaxy',on);star.hidden=on;stopHover()},
     reset(){stopHover();still=false},
     hold(){still=true},
     photos(items){album=items.slice();stopHover()},

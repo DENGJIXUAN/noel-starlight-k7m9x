@@ -160,31 +160,39 @@
       lx=xx;ly=yy;
     }
   }
-  let cue;
-  const life=4.02;
+  // The name always closes the show. On New Year's Eve a shorter blue
+  // 2027 shell leads into the same gold signature.
+  let cues=[];
+  const hold=1.88;
   function start(mode,ordinaryEnd,quiet){
     const ignition=ordinaryEnd+(quiet?.14:.86);
-    cue={mode,sparks:sample(mode),ignition,quiet,launch:ignition-(quiet?.07:1.12)};
+    cues=[];
+    function shell(type,time){
+      const last=time+4.12+(type==='name'?hold:0);
+      cues.push({mode:type,sparks:sample(type),ignition:time,quiet,
+        launch:time-(quiet?.07:1.12),last});
+      return last;
+    }
+    if(mode==='year')shell('year',ignition);
+    return shell('name',ignition+(mode==='year'?3.98:0))+.1;
   }
-  function projection(t){
-    if(!cue)return 0;
-    const age=t-cue.ignition;
-    if(age>life+.62){cue=null;return 0}
-    return ease((age+2.85)/2.38)*ease((life+.62-age)/1.38);
+  function draw(c,state){
+    for(const cue of cues){
+      if(state.clock>=cue.launch&&state.clock<cue.last)paint(c,state,cue);
+    }
   }
-  function draw(c,{w,h,clock,low,base}){
-    if(!cue||clock<cue.launch)return;
+  function paint(c,{w,h,base,crown,clock,low},cue){
     const {ignition,launch,quiet,sparks,mode}=cue;
     const age=clock-ignition;
-    if(age>life)return;
     const name=mode==='name';
-    const size=min(w*(name?.855:.72),h*(name?.893:.775));
-    const unit=max(.63,min(1.75,pow(size/565,.7)));
-    const x=w*.5, y=h*(w<h?.291:.265);
+    const size=min(w*(name?.945:.79),h*(name?1.12:.87));
+    const letterHeight=min(size,h*(w<h?.74:.665));
+    const unit=max(.64,min(1.9,pow(size/565,.65)));
+    const x=w*.5, y=max(.163*letterHeight+max(12,h*.03),min(h*.191,crown-letterHeight*.165));
     c.save();c.globalCompositeOperation='lighter';c.lineCap='round';
     if(age<.48&&!quiet)fountain(c,x,y,ignition-launch,age,unit,low,h);
     if(age<0){c.restore();return}
-    const rx=min(w*.472,size*.645),ry=min(h*.244,size*.497);
+    const rx=min(w*.471,size*.623),ry=min(h*.214,size*.44);
     const fire=exp(-age*5.7), k=quiet?.52:1, salt=name?0:4;
     if(fire>.012){
       star(c,x,y,size*.64,fire*.89*k,salt);
@@ -204,12 +212,14 @@
     for(let i=0;i<sparks.length;i++){
       const p=sparks[i], halo=p.kind===3;
       if(low&&p.kind===2&&i%2)continue;
-      const a=age-p.lag;
-      if(a<=0)continue;
+      const elapsed=age-p.lag;
+      if(elapsed<=0)continue;
       if(halo){
-        if(!quiet||i%3===0)willow(c,p,a,x,y,rx,ry,unit,i,k,low);
+        if(!quiet||i%3===0)willow(c,p,elapsed,x,y,rx,ry,unit,i,k,low);
         continue;
       }
+      // Let the name sparkle at the apex before the individual stars fall.
+      const a=elapsed-(name?min(hold,max(0,elapsed-1.13)*.8):0);
       const fuel=2.64+p.life*1.28;
       if(a>fuel)continue;
       const end=ease((fuel-a)/.84);
@@ -221,16 +231,16 @@
       const wind=.004*a*a+.017*p.drift*offset;
       const height=gravity*a*a+offset*(.038+.082*p.rise);
       const xx=x+size*(p.x*travel+wind);
-      const yy=y+size*(y0*travel+height);
-      const shimmer=.76+.24*cos(p.phi+a*p.pitch);
-      const bright=p.alpha*end*shimmer*ease((a-.05)*1.54)*k;
+      const yy=y+letterHeight*(y0*travel+height);
+      const shimmer=quiet?.95:.83+.17*cos(p.phi+elapsed*p.pitch);
+      const bright=p.alpha*end*shimmer*ease((a-.05)*1.54)*(p.kind===0?1:k);
       const hue=name?(i%11===0?3:i%9===0?2:i%4===1?1:0):(i%5===0?1:i%3===0?3:4);
       const lens=unit*p.scale;
       const tail=min(a,.21+.06*decay);
       const q=a-tail,old=1-exp(-p.drag*q);
       const rem=max(0,decay-tail)**2;
       const oldX=x+size*(p.x*old+.004*q*q+.017*p.drift*rem);
-      const oldY=y+size*(y0*old+gravity*q*q+rem*(.038+.082*p.rise));
+      const oldY=y+letterHeight*(y0*old+gravity*q*q+rem*(.038+.082*p.rise));
       const moving=clamp(1-a*.99)+.56*clamp(decay);
       if(moving>.04&&i%(low?4:3)===0){
         const energy=bright*moving*.41;
@@ -242,8 +252,8 @@
             lens*5.85,energy*(1-r)*flick,hue);
         }
       }
-      const power=bright*1.08;
-      star(c,xx,yy,(p.kind===0?10.5:8.23)*lens,power,hue);
+      const power=bright*1.16;
+      star(c,xx,yy,(p.kind===0?11.65:8.35)*lens,power,hue);
       if(i%14===0&&shimmer>.82){
         const radius=lens*(2+(shimmer-.82)*25);
         star(c,xx,yy,radius*5,power*.48,hue);
@@ -253,5 +263,5 @@
     }
     c.restore();
   }
-  window.AuroraSky={start,draw,projection,get playing(){return !!cue},cancel(){cue=null}};
+  window.AuroraSky={start,draw,cancel(){cues=[]}};
 })();

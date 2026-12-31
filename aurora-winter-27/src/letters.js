@@ -90,7 +90,7 @@
     }
     if(waiting&&visible){
       waiting=false;
-      if(diff>-3600000)scene.celebrate('year',true);
+      if(diff>-3600000)scene.celebrate('year');
     }
     if(diff>0&&!document.hidden)timer=setTimeout(tick,Math.min(1000,Math.max(22,diff-(seconds-1)*1000+8)));
   }
