@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23fbc873' d='M20 0l5 14 15 1-12 9 5 15-13-9-13 9 5-15L0 15l15-1z'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="src/style.css?v=album5">
-<link rel="stylesheet" href="src/aurora.css?v=solstice31b">
+<link rel="stylesheet" href="src/aurora.css?v=frost1">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -45,7 +45,14 @@
   <div class="dedication"><i></i><span id="message">愿你的每个冬天，都有一盏为你留的灯</span><i></i></div>
 </div>
 <header>
-  <div class="brand"><svg class="emblem"><use href="#tree"/></svg>星夜来信</div>
+  <div class="masthead">
+    <div class="brand"><svg class="emblem"><use href="#tree"/></svg>星夜来信</div>
+    <button id="midnight" class="surprise" aria-label="点亮 2027 新年烟花">
+      <span class="turn-year">2027</span>
+      <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h8m8 0h8" stroke-width=".8"/><path d="M12 1Q12 6 16 6Q12 6 12 11Q12 6 8 6Q12 6 12 1Z" stroke="none" fill="currentColor"/></svg>
+      <span id="clockText">一起等新年</span>
+    </button>
+  </div>
   <div class="tools">
     <div class="music">
       <button id="listen" title="播放音乐" aria-label="播放音乐"><svg><use href="#sound"/></svg></button>
@@ -56,37 +63,16 @@
   </div>
 </header>
 <button id="letterbox" class="surprise" aria-haspopup="dialog" aria-label="拆开写给 Aurora 的圣诞贺卡">
-  <svg viewBox="0 0 154 118" aria-hidden="true">
-    <defs>
-      <linearGradient id="fold" x2=".28" y2="1"><stop stop-color="#fff9db"/><stop offset="1" stop-color="#efcc99"/></linearGradient>
-      <linearGradient id="letterBack" x2="0" y2="1"><stop stop-color="#be8a59"/><stop offset="1" stop-color="#f2d6a9"/></linearGradient>
-      <radialGradient id="wax"><stop stop-color="#dc5651"/><stop offset=".68" stop-color="#a52232"/><stop offset=".85" stop-color="#e05244"/><stop offset="1" stop-color="#831127"/></radialGradient>
-      <path id="spark" d="M0-8 Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8Z" fill="#fff4c3"/>
-    </defs>
-    <g transform="rotate(-9 77 60)" stroke-width="1.1" stroke="#c18e52" stroke-linejoin="round">
-      <rect x="20" y="25" width="114" height="76" rx="4" fill="url(#letterBack)"/>
-      <path fill="url(#fold)" d="M20 27L77 73 134 27V97Q134 101 130 101H24Q20 101 20 97Z"/>
-      <path fill="url(#fold)" d="M20 99L72 57Q77 52 82 57L134 99Q133 101 130 101H24Q20 101 20 99Z"/>
-      <path fill="url(#fold)" d="M20 27Q20 25 24 25H130Q134 25 134 27L82 69Q77 73 72 69Z"/>
-      <path stroke="#dbaf77" d="M26 29L77 68L128 29Z"/>
-      <circle cx="77" cy="66" r="15" fill="url(#wax)" stroke="#9e252b"/>
-      <circle cx="77" cy="66" r="11.5" stroke="#f48e62"/>
-      <text x="75" y="72" fill="#ffe2a1" font-size="19" font-family="Winter,serif" stroke="none" text-anchor="middle">A</text>
+  <svg viewBox="0 0 36 29" aria-hidden="true">
+    <g transform="rotate(-8 17 14)">
+      <path d="M4 9.5 16 2.8q1.1-.6 2.4 0L30 9.5v15.1Q30 26 28.4 26H5.6Q4 26 4 24.6Z" fill="#092343" stroke-width="1.2"/>
+      <path d="M5 10l10 7q2 1.5 4 0l10-7M4 25l10-8m6 0 10 8" stroke-width="1.25"/>
+      <path d="M10 13V7h14v6l-7 5Z" fill="#d7e8f524" stroke-width=".8"/>
+      <path d="M14 10h6M14 12h4" stroke-width=".9"/>
     </g>
-    <use href="#spark" transform="translate(18 22)"/><use href="#spark" transform="translate(141 70) scale(.8)"/><use href="#spark" transform="translate(46 14) scale(.54)"/>
+    <path fill="#ffedc0" stroke="none" d="M29 .5Q29 6 34 6Q29 6 29 12Q29 6 24 6Q29 6 29 .5"/>
   </svg>
   <span>拆开圣诞来信</span>
-</button>
-<button id="midnight" class="surprise" aria-label="点亮 2027 新年烟花">
-  <svg viewBox="0 0 156 100" aria-hidden="true">
-    <path d="M13 82a65 65 0 0 1 130 0" stroke="#ffe5b6" stroke-width=".9" opacity=".66"/>
-    <path d="M19 82a59 59 0 0 1 118 0" stroke="#ffe8bd" stroke-width="3" stroke-dasharray=".7 7" opacity=".86"/>
-    <path d="M25 90Q78 99 131 90M10 64L16 66M140 66L146 64" stroke-width=".8"/>
-    <use href="#spark" transform="translate(78 16) scale(1.6)"/><use href="#spark" transform="translate(24 44) scale(.6)"/><use href="#spark" transform="translate(132 44) scale(.6)"/>
-    <text x="78" y="69" text-anchor="middle" font-family="Georgia,serif" font-size="32" font-style="italic" fill="currentColor" stroke="none">2027</text>
-    <path d="M59 80H72L78 77L84 80H97M72 80L78 83 84 80" stroke-width=".85"/>
-  </svg>
-  <span id="clockText">一起等新年</span>
 </button>
 <button id="crown" aria-label="点亮烟花" title="点亮烟花"></button>
 <div class="hint"><svg><use href="#turn"/></svg><span>拖动旋转</span><b>·</b><span id="tip">点树顶看烟花</span></div>
@@ -178,16 +164,16 @@
 <output role="status" id="toast"></output>
 <script src="src/particles.js?v=solstice4"></script>
 <script src="src/parcels.js?v=solstice1"></script>
-<script src="src/show.js?v=solstice3"></script>
-<script src="src/keepsakes.js"></script>
-<script src="src/sky-writing.js"></script>
+<script src="src/show.js?v=frost1"></script>
+<script src="src/keepsakes.js?v=frost1"></script>
+<script src="src/sky-writing.js?v=frost1"></script>
 <script src="src/ribbons.js"></script>
-<script src="src/scene.js?v=solstice31"></script>
+<script src="src/scene.js?v=frost1"></script>
 <script src="src/album.js?v=album3"></script>
 <script src="src/music.js"></script>
 <script src="src/gesture.js?v=hand5"></script>
 <script src="src/delivery.js?v=solstice31"></script>
 <script src="src/app.js?v=solstice31b"></script>
 <script src="src/stationery.js?v=solstice31"></script>
-<script src="src/letters.js?v=solstice31"></script>
+<script src="src/letters.js?v=frost1"></script>
 </body></html>

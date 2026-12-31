@@ -22,26 +22,25 @@ function winterShow(back,front,glow,flare,quiet,touch){
     // The same two shores launch the display, in staggered phrases.
     const score=phone?[
       [0,.5,crown/h,.175,0,0],
-      [.60,.205,.37,.334,1,1],[.93,.82,.315,.345,2,0],
-      [1.50,.18,.56,.258,3,2],[1.75,.89,.515,.238,5,2],
-      [2.25,.255,.354,.405,4,3],[2.57,.83,.43,.39,1,1],
-      [3.40,.12,.38,.36,2,0],[3.57,.9,.37,.36,3,0],
-      [3.92,.50,.36,.51,0,3],
-      [4.37,.08,.49,.251,5,2],[4.56,.93,.468,.272,4,2]
+      [.60,.24,.25,.31,1,1],[.93,.77,.226,.34,2,0],
+      [1.50,.18,.43,.235,3,2],[1.75,.85,.39,.235,5,2],
+      [2.25,.294,.221,.367,4,3],[2.57,.74,.308,.36,1,1],
+      [3.40,.167,.328,.268,2,0],[3.57,.828,.28,.277,3,0],
+      [3.92,.50,.203,.376,0,3],
+      [4.37,.18,.49,.238,5,2],[4.56,.83,.46,.24,4,2]
     ]:[
       [0,.5,crown/h,.165,0,0],
-      [.57,.235,.353,.240,1,1],[.87,.785,.319,.235,2,0],
+      [.57,.235,.305,.24,1,1],[.87,.785,.283,.235,2,0],
       [1.26,.11,.49,.135,3,2],[1.46,.901,.477,.134,5,2],
       [1.86,.312,.42,.174,2,0],[2.12,.703,.435,.206,1,1],
       [2.48,.18,.34,.293,0,3],[2.73,.833,.36,.290,4,3],
       [3.28,.095,.555,.158,1,2],[3.46,.925,.547,.172,2,2],
-      [3.71,.295,.293,.214,3,1],[3.83,.702,.292,.223,5,1],
-      [4.04,.5,.363,.334,0,3],
+      [3.71,.295,.251,.214,3,1],[3.83,.702,.245,.223,5,1],
+      [4.04,.5,.189,.237,0,3],
       [4.29,.137,.406,.221,4,0],[4.48,.861,.401,.243,0,0],
       [4.69,.344,.525,.124,2,2],[4.78,.67,.518,.123,1,2]
     ];
-    sky=sky.filter(s=>s.at<t&&s.at+2.4>t&&!s.stop);
-    for(const s of sky)s.stop=t+.52;
+    sky=[];
     for(let j=0;j<score.length;j++){
       let [at,x,y,r,pal,kind]=score[j];
       if(quiet&&j>2)break;
@@ -71,13 +70,13 @@ function winterShow(back,front,glow,flare,quiet,touch){
         foot:x<.5?.23+roll()*.084:.684+roll()*.094,
         curve:(roll()-.5)*.088,life:willow?2.83:2.05});
     }
+    return Math.max(...sky.map(e=>e.at+e.life));
   }
   function firelight(S,emit,gpu){
     const {w,h,t,f}=S,phone=w<h,scale=phone?w:h,unit=pow(scale/770,.43);
-    if(f>.65){sky=[];return}
-    sky=sky.filter(e=>t<e.at+e.life&&(!e.stop||e.stop>t));
+    sky=sky.filter(e=>t<e.at+e.life);
     if(!sky.length)return;
-    const c=back,weight=(1-smooth(f*1.8))*(quiet?.55:1);
+    const c=back,weight=(1-.42*smooth(f*1.8))*(quiet?.55:1);
     c.save();c.globalCompositeOperation='lighter';
     if(!quiet){
       const phase=t-firstLight;
@@ -87,7 +86,7 @@ function winterShow(back,front,glow,flare,quiet,touch){
       }
     }
     for(const e of sky){
-      const age=t-e.at, fade=weight*(e.stop?limit((e.stop-t)/.52):1);
+      const age=t-e.at, fade=weight;
       if(age < -e.delay||fade<.01)continue;
       const x=w*e.x,y=h*e.y,r=e.r*scale;
       const color=e.hues[0],willow=e.kind===3;
@@ -160,7 +159,7 @@ function winterShow(back,front,glow,flare,quiet,touch){
         const blink=.78+.22*sin(p.shine+age*13);
         const width=unit*p.thickness*(.58+.42*ignition);
         let cover=1;
-        if(abs(xx/w-.5)<(phone?.4:.18)&&yy<h*.205)cover=.12+.88*smooth((yy/h-.127)/.078);
+        if(yy<h*.12)cover=.18+.82*smooth((yy/h-.018)/.102);
         const ground=limit((skyFloor-yy)/(h*.11));
         const bright=a*cover*blink*ground*ignition;
         if(bright>.016){
@@ -457,12 +456,12 @@ function winterShow(back,front,glow,flare,quiet,touch){
     c.restore();
   }
   function render(state,emit,gpu){
-    if(sky.length)firelight(state,emit,gpu);
+    if(sky.length)firelight({...state,t:state.clock},emit,gpu);
     if(state.f>0){
       halo(state,emit,gpu);
       ornaments(state,emit);
       passage(state,emit,gpu);
     }
   }
-  return {launch,render};
+  return {launch,render,clear(){sky=[]}};
 }

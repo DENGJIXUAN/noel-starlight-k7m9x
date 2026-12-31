@@ -2,9 +2,9 @@
   'use strict';
   const notes = [
     ['Aurora，圣诞快乐！','本想往信封里装一点雪，又怕它化了，干脆送你整片夜空。点一点树顶的星星，猜猜我把你的名字藏在哪儿了？','With love, this Christmas'],
-    ['一只装着好梦的红盒子','Aurora，愿你睡前想到的，都是今天的小好事。再给明天留一件，让你一睁眼就有盼头。','Sweet dreams'],
+    ['蓝盒子里，装着好梦','Aurora，愿你睡前想到的，都是今天的小好事。再给明天留一件，让你一睁眼就有盼头。','Sweet dreams'],
     ['送你一小片极光','Aurora，这片天是照着你的名字调的颜色。愿你有一天站在真的极光下。到时候，我想帮你暖手，再给你拍张照。','Your northern lights'],
-    ['金色盒子里，藏着明年','送给 Aurora 一整年的好运。小小的那份用在赶车和抽签上，最大的那份，留给你最想做成的那件事。','A little luck for 2027'],
+    ['金丝带下，藏着明年','送给 Aurora 一整年的好运。小小的那份用在赶车和抽签上，最大的那份，留给你最想做成的那件事。','A little luck for 2027'],
     ['有颗心，想对你说','Aurora，就算今天什么也没做完，也可以安心休息。希望你一直都知道，平平常常的你，也很值得被喜欢。','Just as you are'],
     ['这颗星，归你啦','如果有一天找不到方向，Aurora，先坐下来看看星星。愿你走得快的时候有风，走得慢的时候有好风景。','Follow your own star'],
     ['把第一个字母挂上树梢','A 是 Aurora 的开头。新的一年，想把好多第一次都留给你。第一束花，第一趟旅行，还有第一声忍不住的笑。','A new beginning'],
@@ -94,7 +94,7 @@
     }
     if(diff>0&&!document.hidden)timer=setTimeout(tick,Math.min(1000,Math.max(22,diff-(seconds-1)*1000+8)));
   }
-  face.onclick=()=>scene.celebrate('year',true);
+  face.onclick=()=>scene.celebrate('year');
   document.addEventListener('visibilitychange',tick);
   window.addEventListener('pageshow',tick);
   window.addEventListener('pagehide',()=>clearTimeout(timer));
